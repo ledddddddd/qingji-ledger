@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>轻记 · 记账 App 原型</title>
+<style>
+:root{
+  --primary:#3B6FE0; --primary-dark:#2C56BC; --primary-soft:#EAF1FF;
+  --bg:#F4F5F8; --card:#FFFFFF; --text:#1A2233; --text-2:#6B7280; --text-3:#9CA3AF;
+  --border:#ECEEF2; --expense:#E8615B; --income:#2FA37B; --warning:#F59E0B;
+  --shadow:0 6px 24px rgba(30,45,80,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#E8EAF0;color:var(--text);display:flex;justify-content:center;align-items:center;min-height:100vh;padding:24px}
+.stage{width:390px;height:844px;max-height:94vh}
+.phone{position:relative;width:100%;height:100%;background:var(--bg);border-radius:46px;overflow:hidden;box-shadow:0 24px 70px rgba(20,30,60,.28);border:8px solid #1E2330}
+.statusbar{position:absolute;top:0;left:0;right:0;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-size:13px;font-weight:600;color:var(--text);z-index:5;background:transparent}
+.statusbar .sb-right{display:flex;align-items:center;gap:6px}
+.screens{position:absolute;top:44px;bottom:66px;left:0;right:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.screens::-webkit-scrollbar{display:none}
+.screen{display:none;padding:8px 18px 110px;min-height:100%}
+.screen.active{display:block}
+.page-head{display:flex;align-items:center;justify-content:space-between;padding:8px 2px 14px}
+.page-title{font-size:22px;font-weight:700;letter-spacing:-.5px}
+.month-pick{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--border);border-radius:20px;padding:6px 10px;font-size:13px;font-weight:600;color:var(--text-2)}
+.icon-btn{width:34px;height:34px;border-radius:50%;background:#fff;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text-2);cursor:pointer}
+.card{background:var(--card);border-radius:18px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+.summary-card{background:linear-gradient(135deg,#3B6FE0,#5B8DEF);color:#fff;border:none;position:relative;overflow:hidden}
+.summary-card::after{content:"";position:absolute;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.08);right:-50px;top:-60px}
+.sum-label{font-size:12px;opacity:.85;margin-bottom:4px}
+.sum-big{font-size:32px;font-weight:700;letter-spacing:-1px;line-height:1.1}
+.sum-row{display:flex;gap:26px;margin-top:16px;position:relative;z-index:1}
+.sum-row div span{display:block;font-size:11px;opacity:.8;margin-bottom:2px}
+.sum-row div strong{font-size:15px;font-weight:600}
+.budget-line{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:8px}
+.budget-line .pct{color:var(--text-2);font-weight:600}
+.bar-track{height:8px;background:#EEF0F5;border-radius:8px;overflow:hidden}
+.bar-fill{height:100%;background:var(--primary);border-radius:8px;transition:width .4s}
+.bar-fill.warn{background:var(--warning)} .bar-fill.over{background:var(--expense)}
+.section-title{font-size:14px;font-weight:700;margin:18px 2px 10px;display:flex;justify-content:space-between;align-items:center}
+.section-title .more{font-size:12px;color:var(--primary);font-weight:600;cursor:pointer}
+.quick-grid{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.quick-grid::-webkit-scrollbar{display:none}
+.quick-item{flex:0 0 auto;width:62px;text-align:center;cursor:pointer}
+.quick-ic{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 6px}
+.quick-item span{font-size:11px;color:var(--text-2)}
+.day-group{margin-top:6px}
+.day-head{display:flex;justify-content:space-between;font-size:12px;color:var(--text-3);padding:10px 4px 6px}
+.txn{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--border)}
+.txn:last-child{border-bottom:none}
+.txn-ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.txn-main{flex:1;min-width:0}
+.txn-main b{font-size:14px;font-weight:600;display:block}
+.txn-main small{font-size:11px;color:var(--text-3);display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.txn-amt{font-size:15px;font-weight:700;white-space:nowrap}
+.txn-amt.out{color:var(--text)} .txn-amt.in{color:var(--income)}
+.search-box{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:9px 12px;color:var(--text-3);margin-bottom:10px}
+.search-box input{border:none;outline:none;flex:1;font-size:13px;color:var(--text);background:transparent}
+.tri{display:flex;justify-content:space-between;text-align:center}
+.tri div{flex:1;position:relative}
+.tri div+div::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:1px;background:var(--border)}
+.tri span{font-size:11px;color:var(--text-2);display:block;margin-bottom:4px}
+.tri strong{font-size:17px;font-weight:700}
+.chart-legend{display:flex;flex-direction:column;gap:9px;flex:1}
+.legend-row{display:flex;align-items:center;gap:8px;font-size:12px}
+.legend-dot{width:9px;height:9px;border-radius:3px;flex:0 0 auto}
+.legend-row .lg-name{flex:1;color:var(--text-2)}
+.legend-row .lg-val{font-weight:600}
+.donut-wrap{display:flex;align-items:center;gap:14px}
+.bars{display:flex;align-items:flex-end;justify-content:space-between;height:130px;gap:6px;padding-top:10px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bar-pair{display:flex;gap:3px;align-items:flex-end;height:100px}
+.bar{width:11px;border-radius:4px 4px 0 0;min-height:3px}
+.bar-col small{font-size:10px;color:var(--text-3)}
+.net-card{background:linear-gradient(135deg,#243B6B,#3B6FE0);color:#fff;border:none}
+.net-label{font-size:12px;opacity:.8}
+.net-big{font-size:34px;font-weight:700;margin:6px 0 18px;letter-spacing:-1px}
+.net-row{display:flex;gap:24px}
+.net-row span{font-size:11px;opacity:.75;display:block;margin-bottom:3px}
+.net-row strong{font-size:15px}
+.net-row small{display:block;font-size:10px;opacity:.72;margin-top:4px;line-height:1.4}
+.acct-tag{font-size:10px;padding:1px 6px;border-radius:8px;margin-left:6px;background:#EAF1FF;color:#2C56BC}
+.acct-tag.fixed{background:#FDF3E0;color:#B97606}
+.acct{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--border)}
+.acct:last-child{border-bottom:none}
+.acct-ic{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.acct-main{flex:1}
+.acct-main b{font-size:14px;font-weight:600;display:block}
+.acct-main small{font-size:11px;color:var(--text-3)}
+.acct-bal{font-size:15px;font-weight:700}
+.acct-bal.neg{color:var(--expense)}
+.list-row{display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--border);cursor:pointer}
+.list-row:last-child{border-bottom:none}
+.list-row .lr-main{flex:1;font-size:14px;font-weight:600}
+.list-row .lr-sub{font-size:12px;color:var(--text-3)}
+.tip{font-size:11px;color:var(--text-3);line-height:1.5;margin-top:8px}
+.fab{position:absolute;bottom:80px;left:50%;transform:translateX(-50%);width:58px;height:58px;border-radius:50%;background:var(--primary);color:#fff;border:4px solid var(--bg);box-shadow:0 8px 20px rgba(59,111,224,.4);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:6}
+.tabbar{position:absolute;bottom:0;left:0;right:0;height:66px;background:#fff;border-top:1px solid var(--border);display:flex;padding:0 18px 8px;z-index:5}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--text-3);font-size:10px;cursor:pointer}
+.tab.active{color:var(--primary);font-weight:600}
+.sheet-mask{position:absolute;inset:0;background:rgba(20,28,45,.4);opacity:0;pointer-events:none;transition:opacity .25s;z-index:10}
+.sheet-mask.show{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);z-index:11;max-height:86%;display:flex;flex-direction:column}
+.sheet.open{transform:translateY(0)}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 10px}
+.sheet-head b{font-size:17px}
+.sheet-body{padding:0 20px 24px;overflow-y:auto}
+.seg{display:flex;background:#F0F2F6;border-radius:12px;padding:4px;margin-bottom:18px}
+.seg button{flex:1;border:none;background:transparent;padding:9px;border-radius:9px;font-size:14px;color:var(--text-2);cursor:pointer;font-weight:600}
+.seg button.on{background:#fff;color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.amt-input{display:flex;align-items:center;gap:8px;border-bottom:2px solid var(--primary);padding:10px 4px 14px;margin-bottom:18px}
+.amt-input span{font-size:26px;font-weight:600;color:var(--text-2)}
+.amt-input input{border:none;outline:none;font-size:38px;font-weight:700;width:100%;color:var(--text);background:transparent;letter-spacing:-1px}
+.field-label{font-size:12px;color:var(--text-2);margin:14px 0 8px;font-weight:600}
+.cat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.cat-item{text-align:center;cursor:pointer;padding:6px 0;border-radius:10px}
+.cat-item.sel{background:var(--primary-soft)}
+.cat-item .ci{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 5px}
+.cat-item span{font-size:10px;color:var(--text-2)}
+.subcats{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.subcat{padding:7px 12px;border-radius:16px;background:#F2F4F8;font-size:12px;color:var(--text-2);cursor:pointer}
+.subcat.sel{background:var(--primary);color:#fff}
+.input-row{display:flex;gap:10px}
+.input-row select,.input-row input{flex:1;border:1px solid var(--border);border-radius:11px;padding:11px 12px;font-size:13px;color:var(--text);background:#fff;outline:none;min-width:0}
+.btn-primary{width:100%;border:none;background:var(--primary);color:#fff;font-size:15px;font-weight:700;padding:14px;border-radius:13px;margin-top:22px;cursor:pointer}
+.btn-ghost{border:none;background:#F2F4F8;color:var(--text-2);font-size:13px;padding:10px 14px;border-radius:11px;cursor:pointer;font-weight:600}
+.toast{position:absolute;bottom:150px;left:50%;transform:translateX(-50%) translateY(10px);background:rgba(26,34,51,.92);color:#fff;font-size:13px;padding:10px 18px;border-radius:20px;opacity:0;pointer-events:none;transition:all .25s;z-index:20;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.empty{text-align:center;color:var(--text-3);font-size:13px;padding:30px 0}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.cal-title{font-size:15px;font-weight:700}
+.cal-nav{display:flex;gap:6px}
+.cal-nav .icon-btn{width:28px;height:28px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal-wd{text-align:center;font-size:10px;color:var(--text-3);padding:2px 0 6px}
+.cal-cell{aspect-ratio:1/1;min-height:36px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;border:1px solid transparent;transition:transform .1s}
+.cal-cell:active{transform:scale(.92)}
+.cal-cell.empty{cursor:default;background:transparent!important}
+.cal-cell .d{font-size:11px;line-height:1}
+.cal-cell .a{font-size:9px;margin-top:3px;font-weight:600;line-height:1}
+.cal-cell.today{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary) inset}
+.cal-foot{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:10px;color:var(--text-3)}
+.cal-scale{display:flex;align-items:center;gap:4px}
+.cal-scale i{width:13px;height:13px;border-radius:3px;display:inline-block}
+.ms-sel{border:none;background:transparent;font-size:13px;font-weight:700;color:var(--ink2);outline:none;cursor:pointer;padding:1px 0;max-width:78px;-webkit-appearance:none;appearance:none;text-align:center}
+.month-nav{gap:2px}
+.txt-input,.sel-input{width:100%;border:1px solid var(--border);border-radius:11px;padding:11px 12px;font-size:14px;color:var(--text);background:#fff;outline:none}
+.acct{cursor:pointer}
+.acct-edit{color:var(--text-3);flex:0 0 auto;margin-left:2px}
+.quick-amt{display:flex;gap:8px;flex-wrap:wrap;margin:-8px 0 16px}
+.quick-amt span{padding:5px 12px;border-radius:14px;background:var(--primary-soft);color:var(--primary-dark);font-size:12px;font-weight:600;cursor:pointer}
+.quick-amt .qa-edit{background:#F2F4F8;color:var(--text-2)}
+.filter-row{display:flex;gap:6px;margin-bottom:12px}
+.filter-row select,.filter-row input{border:1px solid var(--border);border-radius:10px;padding:8px 9px;font-size:12px;color:var(--text);background:#fff;outline:none;min-width:0}
+.filter-row select{flex:1.3} .filter-row input{flex:1;width:0}
+.log-row{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid var(--border);font-size:12px}
+.log-row:last-child{border-bottom:none}
+.log-row .ld{color:var(--text-3);min-width:44px}
+.log-row .ln{flex:1;font-weight:600}
+.log-row .lz{color:var(--text-3);font-size:11px}
+.log-row .lv{font-weight:700;white-space:nowrap}
+body.theme-dark{
+  --bg:#141922;--card:#202734;--text:#E8ECF4;--text-2:#A9B2C3;--text-3:#7C879B;
+  --border:#323C4E;--primary-soft:#23345C;--shadow:0 6px 24px rgba(0,0,0,.3);
+  background:#0D1119;
+}
+body.theme-dark .month-pick,body.theme-dark .icon-btn,body.theme-dark .search-box,
+body.theme-dark .input-row select,body.theme-dark .input-row input,body.theme-dark .txt-input,
+body.theme-dark .sel-input,body.theme-dark .filter-row select,body.theme-dark .filter-row input,
+body.theme-dark .sheet,body.theme-dark .tabbar,body.theme-dark .seg button.on{
+  background:#202734;color:var(--text);border-color:var(--border);
+}
+body.theme-dark .seg{background:#2A3343}
+body.theme-dark .seg button.on{box-shadow:0 2px 8px rgba(0,0,0,.3)}
+body.theme-dark .subcat,body.theme-dark .btn-ghost,body.theme-dark .qa-edit{background:#2A3343;color:var(--text-2)}
+body.theme-dark .bar-track{background:#2A3343}
+body.theme-dark .cal-cell.empty{background:transparent}
+body.theme-dark .phone{border-color:#0A0D14;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+body.theme-dark .quick-amt span{background:#23345C;color:#9DB8F5}
+</style>
+</head>
+<body>
+<div class="stage"><div class="phone">
+  <div class="statusbar"><span>9:41</span><div class="sb-right"><span id="signal"></span><span id="battery"></span></div></div>
+  <div class="screens" id="screens">
+    <section class="screen active" id="screen-home"></section>
+    <section class="screen" id="screen-stats"></section>
+    <section class="screen" id="screen-assets"></section>
+    <section class="screen" id="screen-year"></section>
+  </div>
+  <button class="fab" id="fab"></button>
+  <nav class="tabbar" id="tabbar"></nav>
+  <div class="sheet-mask" id="mask"></div>
+  <div class="sheet" id="sheet"></div>
+  <div class="toast" id="toast"></div>
+</div></div>
+
+<script>
+window.onerror=function(msg,src,line,col,err){
+  var box=document.getElementById('screens');
+  if(box)box.innerHTML='<div style="padding:24px;color:#E8615B;font:13px monospace;word-break:break-all">脚本错误：<br>'+msg+'<br>line '+line+':'+col+'<br>'+((err&&err.stack)?String(err.stack).slice(0,600):'')+'</div>';
+};
+const ICONS={
+  list:'<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
+  chart:'<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+  wallet:'<path d="M20 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-2"/><path d="M16 12h5v4h-5a2 2 0 0 1 0-4z"/>',
+  plus:'<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  search:'<circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.7" y2="16.7"/>',
+  chevL:'<polyline points="15 18 9 12 15 6"/>', chevR:'<polyline points="9 18 15 12 9 6"/>',
+  up:'<line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/>',
+  down:'<line x1="17" y1="7" x2="7" y2="17"/><polyline points="17 17 7 17 7 7"/>',
+  food:'<path d="M4 2v7a3 3 0 0 0 3 3v10"/><path d="M7 2v10"/><path d="M17 2c-2 0-3 2-3 5s1 5 3 5 3-2 3-5-1-5-3-5z"/><line x1="17" y1="12" x2="17" y2="22"/>',
+  car:'<path d="M5 17H3v-5l2-5h14l2 5v5h-2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M5 12h14"/>',
+  bag:'<path d="M6 2h12l2 20H4L6 2z"/><path d="M9 6v4a3 3 0 0 0 6 0V6"/>',
+  house:'<path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10z"/>',
+  film:'<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="4" x2="7" y2="20"/><line x1="17" y1="4" x2="17" y2="20"/><line x1="3" y1="9" x2="7" y2="9"/><line x1="17" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="7" y2="15"/><line x1="17" y1="15" x2="21" y2="15"/>',
+  heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>',
+  book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+  dots:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
+  briefcase:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="3" y1="12" x2="21" y2="12"/>',
+  gift:'<rect x="3" y="8" width="18" height="13" rx="1"/><path d="M12 8v13"/><path d="M8 8a3 3 0 0 1 4-2.8 3 3 0 0 1 4 2.8"/>',
+  trend:'<polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/>',
+  cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><line x1="6" y1="12" x2="6.01" y2="12"/><line x1="18" y1="12" x2="18.01" y2="12"/>',
+  card:'<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>',
+  phone:'<rect x="6" y="2" width="12" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/>',
+  edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>',
+  check:'<polyline points="20 6 9 17 4 12"/>', x:'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+  transfer:'<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
+  bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'
+};
+function icon(n,s=20,c='currentColor'){return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]||ICONS.dots}</svg>`}
+
+const CAT={
+  expense:[
+    {n:'餐饮',i:'food',c:'#F2994A',bg:'#FEF1E2',subs:['早餐','午餐','晚餐','外卖','零食']},
+    {n:'交通',i:'car',c:'#56CCF2',bg:'#E6F7FE',subs:['地铁','公交','打车','加油']},
+    {n:'购物',i:'bag',c:'#BB6BD9',bg:'#F6EAFD',subs:['服饰','数码','日用','美妆']},
+    {n:'居住',i:'house',c:'#4F8DF7',bg:'#EAF1FF',subs:['房租','水电','物业','网费']},
+    {n:'娱乐',i:'film',c:'#F2719B',bg:'#FDEBF2',subs:['电影','游戏','聚会','旅行']},
+    {n:'医疗',i:'heart',c:'#EB5757',bg:'#FDECEC',subs:['买药','看病','体检']},
+    {n:'教育',i:'book',c:'#27AE60',bg:'#E8F8EF',subs:['书籍','课程','考试']},
+    {n:'其他',i:'dots',c:'#9AA0A6',bg:'#F0F1F3',subs:['杂项','送礼','其他']}
+  ],
+  income:[
+    {n:'工资',i:'briefcase',c:'#2FA37B',bg:'#E7F6EF',subs:['月薪','奖金','补贴']},
+    {n:'理财',i:'trend',c:'#3B6FE0',bg:'#EAF1FF',subs:['利息','基金','股票']},
+    {n:'兼职',i:'cash',c:'#F2994A',bg:'#FEF1E2',subs:['副业','接单']},
+    {n:'其他',i:'gift',c:'#BB6BD9',bg:'#F6EAFD',subs:['红包','报销','其他']}
+  ]
+};
+const CATMAP={}; [...CAT.expense,...CAT.income].forEach(c=>CATMAP[c.n]=c);
+const ACC_ICON={cash:'cash',bank:'card',wechat:'phone',alipay:'phone',credit:'card'};
+const KEY='qingji_prototype_v1';
+
+function fmt(n){return '¥'+Number(n).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function todayStr(){const d=new Date();return `${ym(d)}-${String(d.getDate()).padStart(2,'0')}`}
+function daysUntil(dateStr){
+  if(!dateStr)return null;
+  const end=new Date(dateStr+'T00:00:00');if(isNaN(end))return null;
+  const start=new Date();start.setHours(0,0,0,0);
+  return Math.round((end-start)/86400000);
+}
+function dueInfo(a){
+  if(!(a.type==='bank'&&a.deposit==='fixed')||!a.endDate)return null;
+  const d=daysUntil(a.endDate);if(d===null)return null;
+  const rd=Number(S.settings.remindDays)||30;
+  if(d<0)return{level:'over',text:'已到期 '+Math.abs(d)+' 天'};
+  if(d===0)return{level:'soon',text:'今天到期'};
+  if(d<=rd)return{level:'soon',text:'还有 '+d+' 天到期'};
+  return{level:'ok',text:''};
+}
+function downloadText(name,text,mime){
+  try{
+    const blob=new Blob([text],{type:mime||'text/plain;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    return true;
+  }catch(e){return false}
+}
+function exportCSV(){
+  const head=['日期','类型','分类','二级分类','账户','备注','金额'];
+  const rows=S.txns.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(t=>[t.date,t.type==='income'?'收入':'支出',t.category,t.sub||'',t.account,(t.note||'').replace(/"/g,'""'),(t.type==='income'?'':'-')+Number(t.amount).toFixed(2)]);
+  const csv='\uFEFF'+[head,...rows].map(r=>r.map(c=>`"${c}"`).join(',')).join('\n');
+  toast(downloadText('轻记账单_'+todayStr()+'.csv',csv,'text/csv;charset=utf-8')?'已导出 CSV':'导出失败');
+}
+function exportJSON(){
+  const payload={exportedAt:new Date().toISOString(),version:1,data:S};
+  toast(downloadText('轻记备份_'+todayStr()+'.json',JSON.stringify(payload,null,2),'application/json;charset=utf-8')?'已导出 JSON 备份':'导出失败');
+}
+function openExport(){
+  $('sheet').innerHTML=`<div class="sheet-head"><b>数据导出 / 备份</b><span class="icon-btn" onclick="closeSheet()">${icon('x',16)}</span></div><div class="sheet-body">
+    <div class="tip" style="margin:0 0 12px">导出全部数据，防止丢失或迁移到其他设备。</div>
+    <button class="btn-primary" style="margin-top:8px" onclick="exportCSV()">导出账单 CSV（可用 Excel 打开）</button>
+    <button class="btn-ghost" style="width:100%;margin-top:10px" onclick="exportJSON()">导出完整备份 JSON（含账户/预算/借出）</button>
+    <button class="btn-ghost" style="width:100%;margin-top:10px" onclick="$('importFile').click()">从 JSON 备份恢复</button>
+    <input id="importFile" type="file" accept="application/json,.json" style="display:none" onchange="importJSON(event)">
+    <div class="tip">CSV 适合查看分析；JSON 适合完整备份与恢复。恢复会覆盖当前全部数据。</div>
+  </div>`;
+  $('mask').classList.add('show');requestAnimationFrame(()=>$('sheet').classList.add('open'));
+}
+function importJSON(ev){
+  try{
+    const f=ev.target.files&&ev.target.files[0];if(!f)return;
+    const reader=new FileReader();
+    reader.onload=()=>{
+      try{
+        const obj=JSON.parse(reader.result);const d=obj.data||obj;
+        if(!Array.isArray(d.txns)||!Array.isArray(d.accounts))throw 0;
+        S=d;normalize();
+        save();closeSheet();tab='home';go('home');toast('备份已恢复');
+      }catch(e){toast('备份格式不正确')}
+    };
+    reader.readAsText(f);
+  }catch(e){toast('导入失败')}
+}
+function pctAllocate(arr,total){
+  if(!arr.length||!total)return [];
+  const raw=arr.map(d=>d.v/total*100);
+  const base=raw.map(Math.floor);
+  let left=100-base.reduce((a,b)=>a+b,0);
+  const order=raw.map((v,i)=>({i,frac:v-base[i]})).sort((a,b)=>b.frac-a.frac);
+  for(let k=0;k<left;k++)base[order[k%order.length].i]++;
+  return base;
+}
+function calcExpr(str){
+  if(!str)return null;
+  const s=String(str).trim();
+  if(!/^[0-9+\-*/().\s]+$/.test(s))return null;
+  try{const v=Function('"use strict";return('+s+')')();return typeof v==='number'&&isFinite(v)?Math.round(v*100)/100:null}
+  catch(e){return null}
+}
+function ym(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+
+function seed(){
+  const now=new Date();
+  const txns=[];
+  const months=[];
+  for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push(ym(d))}
+  const plan=[
+    ['工资',8500+Math.round(Math.random()*500),0],['居住',2800,3],['餐饮',980,0],['交通',320,1],
+    ['购物',560,2],['娱乐',280,4],['居住',260,3],['医疗',120,5]
+  ];
+  months.forEach((m,mi)=>{
+    plan.forEach(([cat,base,day],k)=>{
+      const isM=m===months[5];
+      const dayNum=isM?Math.min(now.getDate(),Math.max(1,[13,11,9,7,5,3,2,1][k])):Math.max(1,[13,11,9,7,5,3,2,1][k]);
+      const type=cat==='工资'?'income':'expense';
+      const c=CATMAP[cat];
+      const amt=type==='income'?base:base+Math.round((Math.random()-.5)*160);
+      txns.push({id:uid(),type,amount:amt,category:cat,sub:c.subs[0],account:type==='income'?'招商银行':'微信钱包',note:type==='income'?'本月工资':c.subs[0],date:`${m}-${String(dayNum).padStart(2,'0')}`});
+    });
+  });
+  const extra=[['餐饮',32,'午餐','微信钱包',2],['交通',6,'地铁','支付宝',1],['餐饮',28,'外卖','微信钱包',1],['购物',199,'日用','招商银行',4],['娱乐',45,'电影','支付宝',3]];
+  extra.forEach(([cat,amt,note,acc,day])=>{
+    const d=new Date(now.getFullYear(),now.getMonth(),Math.max(1,now.getDate()-day));
+    txns.push({id:uid(),type:'expense',amount:amt,category:cat,sub:note,account:acc,note,date:ym(d)+'-'+String(d.getDate()).padStart(2,'0')});
+  });
+  return {
+    txns,
+    accounts:[
+      {id:uid(),name:'现金',type:'cash',balance:320},
+      {id:uid(),name:'招商银行',type:'bank',balance:12850.5,deposit:'demand'},
+      {id:uid(),name:'微信钱包',type:'wechat',balance:1460},
+      {id:uid(),name:'支付宝',type:'alipay',balance:2315.8},
+      {id:uid(),name:'信用卡',type:'credit',balance:-1820.4}
+    ],
+    budget:{total:6000,cats:{'餐饮':1500,'交通':600,'购物':1200,'居住':3200,'娱乐':500,'其他':500}},
+    assetLogs:[],
+    settings:{remindDays:30,quickAmounts:[10,20,50,100],theme:'light'},
+    viewMonth:ym(now)
+  };
+}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){S=seed()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function normalize(){
+  if(!S.budget)S.budget={total:6000,cats:{}};
+  if(!S.budget.cats)S.budget.cats={};
+  if(!S.settings)S.settings={};
+  if(S.settings.remindDays==null)S.settings.remindDays=30;
+  if(!S.settings.quickAmounts)S.settings.quickAmounts=[10,20,50,100];
+  if(!S.settings.theme)S.settings.theme='light';
+  if(!S.templates)S.templates=[];
+  if(!S.loans)S.loans=[];
+  if(!S.assetLogs)S.assetLogs=[];
+}
+normalize();
+try{applyTheme()}catch(e){}
+
+let tab='home',search='',filterCat='',filterMin='',filterMax='';
+const $=id=>document.getElementById(id);
+
+function monthTxns(){return S.txns.filter(t=>t.date.startsWith(S.viewMonth))}
+function sum(type){return monthTxns().filter(t=>t.type===type).reduce((a,b)=>a+Number(b.amount),0)}
+function shiftMonth(n){const[y,m]=S.viewMonth.split('-').map(Number);const d=new Date(y,m-1+n,1);S.viewMonth=ym(d);save();renderAll()}
+function labelMonth(){const[y,m]=S.viewMonth.split('-');return `${y}年${Number(m)}月`}
+function setMonth(y,m){S.viewMonth=`${y}-${String(m).padStart(2,'0')}`;save();renderAll()}
+function yearOpts(sel){
+  const cur=new Date().getFullYear(),ys=[];
+  for(let y=cur+2;y>=2000;y--)ys.push(y);
+  const v=sel||S.viewMonth.slice(0,4);
+  return ys.map(y=>`<option value="${y}" ${y==v?'selected':''}>${y}年</option>`).join('');
+}
+function monthOpts(){return Array.from({length:12},(_,i)=>i+1).map(m=>`<option value="${m}" ${m==Number(S.viewMonth.slice(5))?'selected':''}>${m}月</option>`).join('')}
+function monthPicker(){
+  return `<div class="month-pick month-nav"><span onclick="shiftMonth(-1)" style="cursor:pointer">${icon('chevL',14)}</span><select class="ms-sel" onchange="setMonth(this.value,S.viewMonth.slice(5))">${yearOpts()}</select><select class="ms-sel" onchange="setMonth(S.viewMonth.slice(0,4),this.value)">${monthOpts()}</select><span onclick="shiftMonth(1)" style="cursor:pointer">${icon('chevR',14)}</span></div>`;
+}
+
+function renderTabs(){
+  $('tabbar').innerHTML=[['home','list','明细'],['stats','chart','统计'],['year','trend','年度'],['assets','wallet','资产']].map(([k,i,l])=>`<div class="tab ${tab===k?'active':''}" onclick="go('${k}')">${icon(i,21)}<span>${l}</span></div>`).join('');
+  $('fab').innerHTML=icon('plus',26,'#fff');
+  $('signal').innerHTML='<svg width="17" height="12" viewBox="0 0 18 12"><path d="M1 11h2V8H1zM5 11h2V6H5zM9 11h2V3H9zM13 11h2V1h-2z" fill="currentColor"/></svg>';
+  $('battery').innerHTML='<svg width="24" height="12" viewBox="0 0 26 12"><rect x="1" y="1" width="21" height="10" rx="3" fill="none" stroke="currentColor"/><rect x="3" y="3" width="15" height="6" rx="1" fill="currentColor"/><path d="M24 4v4h1V4z" fill="currentColor"/></svg>';
+}
+function go(k){tab=k;document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$('screen-'+k).classList.add('active');renderTabs();$('screens').scrollTop=0;renderAll()}
+
+function renderHome(){
+  const txns=monthTxns().filter(t=>{
+    if(search&&!(t.category+t.note+t.sub+t.account).toLowerCase().includes(search.toLowerCase()))return false;
+    if(filterCat&&t.category!==filterCat)return false;
+    if(filterMin!==''&&Number(t.amount)<Number(filterMin))return false;
+    if(filterMax!==''&&Number(t.amount)>Number(filterMax))return false;
+    return true;
+  });
+  const out=sum('expense'),inc=sum('income');
+  const bp=Math.min(100,Math.round(out/S.budget.total*100));
+  const bc=bp>=100?'over':bp>=80?'warn':'';
+  const quick=CAT.expense.slice(0,6);
+  const monthTx=monthTxns(),expTx=monthTx.filter(x=>x.type==='expense');
+  const catSum={};expTx.forEach(x=>catSum[x.category]=(catSum[x.category]||0)+Number(x.amount));
+  const top=Object.entries(catSum).sort((a,b)=>b[1]-a[1])[0];
+  const summary=bp>=100?`本月已超预算 ${fmt(out-S.budget.total)}，共记 ${monthTx.length} 笔，${top?top[0]+'花得最多（'+fmt(top[1])+'）':''}。`
+    :out===0?'本月还没有支出记录，从记第一笔开始吧。'
+    :`本月支出 ${fmt(out)}，占预算 ${bp}%，共记 ${monthTx.length} 笔${top?'，'+top[0]+'最多（'+fmt(top[1])+'）':''}。`;
+  let html=`
+  <div class="page-head">
+    <div class="page-title">明细</div>
+    ${monthPicker()}
+  </div>
+  <div class="card summary-card">
+    <div class="sum-label">本月支出</div>
+    <div class="sum-big">${fmt(out)}</div>
+    <div class="sum-row"><div><span>收入</span><strong>${fmt(inc)}</strong></div><div><span>结余</span><strong>${fmt(inc-out)}</strong></div></div>
+  </div>
+  <div class="card" style="background:var(--primary-soft);box-shadow:none;border:1px solid var(--border)"><div style="font-size:12px;color:var(--text-2);line-height:1.6">${summary}</div></div>
+  <div class="card">
+    <div class="budget-line"><span>本月预算 ${fmt(S.budget.total)} <span class="more" style="font-size:11px" onclick="openBudget()">设置 ›</span></span><span class="pct">${bp}%</span></div>
+    <div class="bar-track"><div class="bar-fill ${bc}" style="width:${bp}%"></div></div>
+    <div class="tip">${bp>=100?'已超预算 '+fmt(out-S.budget.total)+'，注意控制支出':bp>=80?'接近预算上限，剩余 '+fmt(S.budget.total-out):'剩余 '+fmt(S.budget.total-out)+' 可用'}</div>
+  </div>
+  <div class="section-title">快捷记账 <span><span class="more" onclick="openTemplates()" style="margin-right:12px">模板</span><span class="more" onclick="openSheet('expense')">全部 ›</span></span></div>
+  <div class="quick-grid">${quick.map(c=>`<div class="quick-item" onclick="openSheet('expense','${c.n}')"><div class="quick-ic" style="background:${c.bg}">${icon(c.i,22,c.c)}</div><span>${c.n}</span></div>`).join('')}</div>
+  <div class="section-title">账单流水 <span class="more" onclick="clearFilters()" style="font-size:11px">重置筛选</span></div>
+  <div class="search-box">${icon('search',16)}<input placeholder="搜索分类、备注、账户" value="${search}" oninput="search=this.value;renderHome()"></div>
+  <div class="filter-row">
+    <select onchange="filterCat=this.value;renderHome()"><option value="">全部分类</option>${[...new Set(S.txns.map(t=>t.category))].map(c=>`<option value="${c}" ${filterCat===c?'selected':''}>${c}</option>`).join('')}</select>
+    <input type="number" placeholder="最小" value="${filterMin}" onchange="filterMin=this.value;renderHome()">
+    <input type="number" placeholder="最大" value="${filterMax}" onchange="filterMax=this.value;renderHome()">
+  </div>`;
+  if(!txns.length){html+='<div class="empty">本月还没有账单，点下方 + 记一笔</div>'}
+  else{
+    const groups={};txns.slice().sort((a,b)=>b.date.localeCompare(a.date)).forEach(t=>{(groups[t.date]=groups[t.date]||[]).push(t)});
+    Object.keys(groups).sort((a,b)=>b.localeCompare(a)).forEach(d=>{
+      const list=groups[d];const dOut=list.filter(t=>t.type==='expense').reduce((a,b)=>a+Number(b.amount),0);const dIn=list.filter(t=>t.type==='income').reduce((a,b)=>a+Number(b.amount),0);
+      html+=`<div class="day-group"><div class="day-head"><span>${d.slice(5).replace('-','月')}日</span><span>支出 ${fmt(dOut)}${dIn?' · 收入 '+fmt(dIn):''}</span></div>`;
+      list.forEach(t=>{
+        const c=CATMAP[t.category]||CATMAP.其他;
+        html+=`<div class="txn" onclick="openTxnActions('${t.id}')"><div class="txn-ic" style="background:${c.bg}">${icon(c.i,20,c.c)}</div><div class="txn-main"><b>${t.category}</b><small>${t.note||t.sub} · ${t.account}</small></div><div class="txn-amt ${t.type==='income'?'in':'out'}">${t.type==='income'?'+':'-'}${fmt(t.amount)}</div></div>`;
+      });
+      html+='</div>';
+    });
+  }
+  $('screen-home').innerHTML=html;
+}
+
+function calData(m){
+  const[y,mm]=m.split('-').map(Number);
+  const days=new Date(y,mm,0).getDate();
+  const first=(new Date(y,mm-1,1).getDay()+6)%7;
+  const daily={};
+  S.txns.filter(t=>t.date.startsWith(m)).forEach(t=>{
+    const d=Number(t.date.slice(8,10));
+    daily[d]=daily[d]||{out:0,in:0};
+    daily[d][t.type==='income'?'in':'out']+=Number(t.amount);
+  });
+  return{days,first,daily};
+}
+function calColor(v,mx){
+  if(!v)return{bg:'#F2F4F8',fg:'var(--text-3)'};
+  const r=v/mx;
+  if(r>=.6)return{bg:'#E8615B',fg:'#fff'};
+  if(r>=.3)return{bg:'#F4A8A4',fg:'#fff'};
+  if(r>=.08)return{bg:'#FBE0DE',fg:'#C0443E'};
+  return{bg:'#FDF0EF',fg:'#C9716B'};
+}
+function renderCalCard(){
+  const m=S.viewMonth,d=calData(m);
+  const mx=Math.max(1,...Object.values(d.daily).map(x=>x.out));
+  const[y,mm]=m.split('-').map(Number);
+  const today=new Date(),isCur=(ym(today)===m);
+  let cells='';
+  for(let i=0;i<d.first;i++)cells+='<div class="cal-cell empty"></div>';
+  for(let day=1;day<=d.days;day++){
+    const info=d.daily[day]||{out:0,in:0};
+    const c=calColor(info.out,mx);
+    const isToday=isCur&&today.getDate()===day;
+    const amt=info.out>=1000?(info.out/1000).toFixed(1)+'k':(info.out?Math.round(info.out):'');
+    cells+=`<div class="cal-cell ${isToday?'today':''}" style="background:${c.bg};color:${c.fg}" onclick="showDay('${m}-${String(day).padStart(2,'0')}')"><span class="d">${day}</span>${amt?`<span class="a">${amt}</span>`:''}</div>`;
+  }
+  const monSum=Object.values(d.daily).reduce((a,b)=>a+b.out,0);
+  return `<div class="card">
+    <div class="cal-head"><span class="cal-title">${y}年${Number(mm)}月 · 每日开销</span><span class="cal-nav"><span class="icon-btn" onclick="shiftMonth(-1)">${icon('chevL',15)}</span><span class="icon-btn" onclick="shiftMonth(1)">${icon('chevR',15)}</span></span></div>
+    <div class="cal-wd">${['一','二','三','四','五','六','日'].map(x=>`<span>${x}</span>`).join('')}</div>
+    <div class="cal-grid">${cells}</div>
+    <div class="cal-foot"><span>本月支出 ${fmt(monSum)} · 点日期看明细</span><span class="cal-scale">少 <i style="background:#FDF0EF"></i><i style="background:#FBE0DE"></i><i style="background:#F4A8A4"></i><i style="background:#E8615B"></i> 多</span></div>
+  </div>`;
+}
+function showDay(date){
+  const list=S.txns.filter(t=>t.date===date);
+  const o=list.filter(t=>t.type==='expense').reduce((a,b)=>a+Number(b.amount),0);
+  const i=list.filter(t=>t.type==='income').reduce((a,b)=>a+Number(b.amount),0);
+  const rows=list.length?list.map(t=>{const c=CATMAP[t.category]||CATMAP.其他;return `<div class="txn"><div class="txn-ic" style="background:${c.bg}">${icon(c.i,20,c.c)}</div><div class="txn-main"><b>${t.category}</b><small>${t.note||t.sub} · ${t.account}</small></div><div class="txn-amt ${t.type==='income'?'in':'out'}">${t.type==='income'?'+':'-'}${fmt(t.amount)}</div></div>`}).join(''):'<div class="empty">这天没有账单</div>';
+  $('sheet').innerHTML=`<div class="sheet-head"><b>${date.slice(5).replace('-','月')}日明细</b><span class="icon-btn" onclick="closeSheet()">${icon('x',16)}</span></div><div class="sheet-body">
+    <div class="tri" style="margin-bottom:8px"><div><span>支出</span><strong style="color:var(--expense);font-size:15px">${fmt(o)}</strong></div><div><span>收入</span><strong style="color:var(--income);font-size:15px">${fmt(i)}</strong></div></div>
+    ${rows}</div>`;
+  $('mask').classList.add('show');requestAnimationFrame(()=>$('sheet').classList.add('open'));
+}
+function yearOptsFor(cur){return yearOpts(String(cur))}
+function renderYear(){
+  const y=Number(S.viewMonth.slice(0,4));
+  const yearly={};
+  for(let m=1;m<=12;m++)yearly[m]={out:0,in:0};
+  S.txns.filter(t=>t.date.startsWith(String(y))).forEach(t=>{
+    const m=Number(t.date.slice(5,7));
+    if(yearly[m])yearly[m][t.type==='income'?'in':'out']+=Number(t.amount);
+  });
+  const yOut=Object.values(yearly).reduce((a,b)=>a+b.out,0);
+  const yIn=Object.values(yearly).reduce((a,b)=>a+b.in,0);
+  const mx=Math.max(1,...Object.values(yearly).map(x=>Math.max(x.out,x.in)));
+  const cols=Object.entries(yearly).map(([m,v])=>`<div class="bar-col"><div class="bar-pair"><div class="bar" style="height:${Math.max(3,v.in/mx*90)}px;background:#2FA37B"></div><div class="bar" style="height:${Math.max(3,v.out/mx*90)}px;background:#E8615B"></div></div><small>${m}月</small></div>`).join('');
+  const rows=Object.entries(yearly).map(([m,v])=>`<div class="txn" onclick="setMonth(${y},${m});go('home')"><div class="txn-main"><b>${m}月</b><small>点此查看该月明细</small></div><div class="txn-amt out">-${fmt(v.out)}</div><div class="txn-amt in" style="margin-left:12px">+${fmt(v.in)}</div></div>`).join('');
+  const activeM=Object.values(yearly).filter(v=>v.out||v.in).length;
+  $('screen-year').innerHTML=`
+  <div class="page-head"><div class="page-title">年度</div><div class="month-pick month-nav"><select class="ms-sel" onchange="setYear(this.value)">${yearOptsFor(y)}</select></div></div>
+  <div class="card summary-card"><div class="sum-label">${y} 年总消费</div><div class="sum-big">${fmt(yOut)}</div><div class="sum-row"><div><span>全年收入</span><strong>${fmt(yIn)}</strong></div><div><span>全年结余</span><strong>${fmt(yIn-yOut)}</strong></div><div><span>月均支出</span><strong>${fmt(yOut/12)}</strong></div></div></div>
+  <div class="card"><div class="section-title" style="margin:0 0 10px">月度收支 <span class="more"><span style="color:var(--income)">■</span> 收入 <span style="color:var(--expense)">■</span> 支出</span></div><div class="bars" style="height:120px">${cols}</div><div class="tip">共 ${activeM} 个月有记录</div></div>
+  <div class="card"><div class="section-title" style="margin:0 0 6px">各月明细</div>${rows}</div>`;
+}
+function setYear(y){S.viewMonth=`${y}-${S.viewMonth.slice(5)}`;save();renderAll();$('screens').scrollTop=0;}
+function renderStats(){
+  const out=sum('expense'),inc=sum('income');
+  const catTotals={};monthTxns().filter(t=>t.type==='expense').forEach(t=>{catTotals[t.category]=(catTotals[t.category]||0)+Number(t.amount)});
+  const arr=Object.entries(catTotals).sort((a,b)=>b[1]-a[1]).map(([n,v])=>({n,v,c:CATMAP[n]||CATMAP.其他}));
+  const total=arr.reduce((a,b)=>a+b.v,0)||1;
+  const r=48,circ=2*Math.PI*r;let acc=0;
+  const donut=arr.map(d=>{const len=d.v/total*circ;const off=-acc;acc+=len;return `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${d.c.c}" stroke-width="17" stroke-dasharray="${len} ${circ-len}" stroke-dashoffset="${off}" transform="rotate(-90 60 60)"/>`}).join('');
+  const pcts=pctAllocate(arr,total);
+  const legend=arr.map((d,i)=>`<div class="legend-row"><span class="legend-dot" style="background:${d.c.c}"></span><span class="lg-name">${d.n} <span style="color:var(--text-3);font-size:10px">${pcts[i]}%</span></span><span class="lg-val">${fmt(d.v)}</span></div>`).join('');
+  $('screen-stats').innerHTML=`
+  <div class="page-head"><div class="page-title">统计</div>${monthPicker()}</div>
+  <div class="card"><div class="tri"><div><span>支出</span><strong style="color:var(--expense)">${fmt(out)}</strong></div><div><span>收入</span><strong style="color:var(--income)">${fmt(inc)}</strong></div><div><span>结余</span><strong>${fmt(inc-out)}</strong></div></div></div>
+  ${renderCalCard()}
+  <div class="card"><div class="section-title" style="margin:0 0 10px">支出结构</div><div class="donut-wrap"><svg width="120" height="120" viewBox="0 0 120 120">${donut}<text x="60" y="56" text-anchor="middle" font-size="11" fill="#9CA3AF">总支出</text><text x="60" y="74" text-anchor="middle" font-size="14" font-weight="700" fill="#1A2233">${fmt(out).replace('¥','¥')}</text></svg><div class="chart-legend">${legend||'<span class="tip">暂无数据</span>'}</div></div></div>
+  <div class="card" onclick="go('year')" style="cursor:pointer"><div class="section-title" style="margin:0">年度账单 <span class="more">查看 ${Number(S.viewMonth.slice(0,4))} 年报 ›</span></div><div class="tip">全年支出、收入、12 月分布与逐月明细 →</div></div>`;
+}
+
+function renderAssets(){
+  const totalAsset=S.accounts.filter(a=>a.balance>0).reduce((a,b)=>a+b.balance,0);
+  const totalDebt=Math.abs(S.accounts.filter(a=>a.balance<0).reduce((a,b)=>a+b.balance,0));
+  const loans=S.loans||[];
+  const loanOut=loans.filter(l=>l.type==='out'&&!l.settled).reduce((a,b)=>a+Number(b.amount),0);
+  const loanIn=loans.filter(l=>l.type==='in'&&!l.settled).reduce((a,b)=>a+Number(b.amount),0);
+  const net=totalAsset+loanOut-totalDebt-loanIn;
+  $('screen-assets').innerHTML=`
+  <div class="page-head"><div class="page-title">资产</div><div class="icon-btn" onclick="openSettingsMenu()">${icon('gear',18)}</div></div>
+  <div class="card net-card"><div class="net-label">净资产（含未结清借出/借入）</div><div class="net-big">${fmt(net)}</div><div class="net-row"><div><span>总资产 = ${fmt(totalAsset+loanOut)}</span><strong>账户 ${fmt(totalAsset)}</strong><small>＋ 借出 ${fmt(loanOut)}</small></div><div><span>总负债 = ${fmt(totalDebt+loanIn)}</span><strong>账户 ${fmt(totalDebt)}</strong><small>＋ 借入 ${fmt(loanIn)}</small></div></div></div>
+  <div class="card"><div class="section-title" style="margin:0 0 6px">我的账户 <span class="more" onclick="openAcct()">＋ 新增</span></div>
+    ${S.accounts.map((a,idx)=>`<div class="acct" onclick="openAcct('${a.id}')"><div class="acct-ic" style="background:${a.balance<0?'#FDECEC':'#EAF1FF'}">${icon(ACC_ICON[a.type]||'card',19,a.balance<0?'#EB5757':'#3B6FE0')}</div><div class="acct-main"><b>${a.name}${a.type==='bank'?`<span class="acct-tag ${a.deposit==='fixed'?'fixed':''}">${a.deposit==='fixed'?'定期':'活期'}</span>`:''}</b><small>${{cash:'现金',bank:'储蓄卡',wechat:'微信',alipay:'支付宝',credit:'信用卡'}[a.type]}${a.deposit==='fixed'&&a.type==='bank'?` · ${a.years||'?'}年 · 存入${a.startDate} · 到期${a.endDate||'—'}${dueInfo(a)&&dueInfo(a).text?` · <span style="color:${dueInfo(a).level==='over'?'var(--expense)':'var(--warning)'}">${dueInfo(a).text}</span>`:''}`:''}</small></div><div class="acct-bal ${a.balance<0?'neg':''}">${fmt(a.balance)}</div><span class="acct-edit" onclick="event.stopPropagation();moveAcct('${a.id}',-1)" style="opacity:${idx===0 ? .3 : 1}">${icon('chevL',13)}</span><span class="acct-edit" onclick="event.stopPropagation();moveAcct('${a.id}',1)" style="opacity:${idx===S.accounts.length-1 ? .3 : 1}">${icon('chevR',13)}</span><span class="acct-edit">${icon('edit',15)}</span></div>`).join('')}
+    <div class="tip">点账户编辑；用 ‹ › 调整账户顺序</div>
+    <button class="btn-primary" style="margin-top:12px" onclick="openTransfer()">${icon('transfer',16,'#fff')}　账户间转账</button>
+  </div>
+  <div class="card"><div class="section-title" style="margin:0 0 10px">资产负债概览</div>
+    <div class="budget-line"><span>资产占比（含未结清借出/借入）</span><span class="pct">${Math.round((totalAsset+loanOut)/(totalAsset+loanOut+totalDebt+loanIn||1)*100)}%</span></div>
+    <div class="bar-track" style="height:12px"><div class="bar-fill" style="width:${Math.round((totalAsset+loanOut)/(totalAsset+loanOut+totalDebt+loanIn||1)*100)}%"></div></div>
+    <div class="tip">总资产 ${fmt(totalAsset+loanOut)}（账户 ${fmt(totalAsset)} + 借出 ${fmt(loanOut)}）；总负债 ${fmt(totalDebt+loanIn)}（账户 ${fmt(totalDebt)} + 借入 ${fmt(loanIn)}）</div>
+  </div>
+  <div class="card"><div class="section-title" style="margin:0 0 6px">借出 / 借入 <span class="more" onclick="openLoan()">＋ 记一笔</span></div>
+    <div class="tri" style="margin-bottom:8px"><div><span>别人欠我</span><strong style="color:var(--income);font-size:15px">${fmt(loanOut)}</strong></div><div><span>我欠别人</span><strong style="color:var(--expense);font-size:15px">${fmt(loanIn)}</strong></div></div>
+    ${loans.length?loans.map(l=>`<div class="log-row"><span class="ld">${l.date.slice(5)}</span><span class="ln"><span style="color:${l.type==='out'?'var(--income)':'var(--expense)'}">${l.type==='out'?'借出':'借入'}</span> ${l.person}<span class="lz"> · ${l.accountName||'未指定账户'}${l.settled?' · 已结清'+(l.settleAccountName?'（'+l.settleAccountName+'）':''):''}</span></span><span class="lv" style="color:${l.type==='out'?'var(--income)':'var(--expense)'}">${l.type==='out'?'+':'-'}${fmt(l.amount)}</span><span class="acct-edit" onclick="toggleLoan('${l.id}')" title="切换结清">${icon(l.settled?'check':'dots',14)}</span><span class="acct-edit" onclick="delLoan('${l.id}')">${icon('x',13)}</span></div>`).join(''):'<div class="empty" style="padding:14px 0">暂无借出/借入记录</div>'}
+    <div class="tip">借出=从所选账户转给对方（应收），借入=转入所选账户（应付）。点 ✓ 结清时可选收款/付款账户；未结清金额计入总资产/总负债。</div>
+  </div>
+`;
+}
+function openSettingsMenu(){
+  $('sheet').innerHTML=`<div class="sheet-head"><b>设置与数据</b><span class="icon-btn" onclick="closeSheet()">${icon('x',16)}</span></div><div class="sheet-body">
+    <div class="list-row" onclick="openSettings()"><span class="lr-main">到期提醒 / 偏好设置</span><span class="lr-sub">提醒 ${S.settings.remindDays} 天 ›</span></div>
+    <div class="list-row" onclick="openExport()"><span class="lr-main">导出 / 备份 / 恢复</span><span class="lr-sub">CSV · JSON ›</span></div>
+  </div>`;
+  $('mask').classList.add('show');requestAnimationFrame(()=>$('sheet').classList.add('open'));
+}
+function openSettings(){
+  $('sheet').innerHTML=`<div class="sheet-head"><b>偏好设置</b><span class="icon-btn" onclick="closeSheet()">${icon('x',16)}</span></div><div class="sheet-body">
+    <div class="field-label">定期到期提前提醒（天）</div>
+    <input id="setRemind" class="txt-input" type="number" min="0" value="${S.settings.remindDays}" placeholder="如 30">
+    <div class="tip">设置后，定期账户在到期前该天数内会在资产页显示提醒。设 0 表示到期当天提醒。</div>
+    <div class="field-label">主题</div>
+    <div class="seg"><button id="themeLight" class="${S.settings.theme==='light'?'on':''}" onclick="setThemeChoice('light')">浅色</button><button id="themeDark" class="${S.settings.theme==='dark'?'on':''}" onclick="setThemeChoice('dark')">深色</button></div>
+    <button class="btn-primary" onclick="saveSettings()">保存设置</button>
+  </div>`;
+  $('mask').classList.add('show');requestAnimationFrame(()=>$('sheet').classList.add('open'));
+}
+function setThemeChoice(t){window._themeChoice=t;$('themeLight').className=t==='light'?'on':'';$('themeDark').className=t==='dark'?'on':''}
+function saveSettings(){
+  const d=parseInt($('setRemind').value,10);
+  if(isNaN(d)||d<0){toast('请输入有效天数');return}
+  S.settings.remindDays=d;
+  const t=window._themeChoice||S.settings.theme;S.settings.theme=t;
+  applyTheme();save();closeSheet();renderAll();toast('设置已保存');
+}
+function applyTheme(){
+  const dark=S.settings.theme==='dark';
+  document.body.classList.toggle('theme-dark',dark);
+}
+function moveAcct(id,dir){
+  const i=S.accounts.findIndex(a=>a.id===id),j=i+dir;
+  if(i<0||j<0||j>=S.accounts.length)return;
+  [S.accounts[i],S.accounts[j]]=[S.accounts[j],S.accounts[i]];
+  save();renderAll();
+}
+function openLoan(){
+  $('sheet').innerHTML=`<div class="sheet-head"><b>记一笔借出/借入</b><span class="icon-btn" onclick="closeSheet()">${icon('x',16)}</span></div><div class="sheet-body">
+    <div class="seg"><button id="lnOut" class="on" onclick="lnType('out')">借给别人（别人欠我）</button><button id="lnIn" onclick="lnType('in')">我借入（我欠别人）</button></div>
+    <div class="field-label">往来账户</div><select id="lnAcct" class="sel-input">${S.accounts.map(a=>`<option value="${a.id}">${a.name}（${fmt(a.balance)}）</option>`).join('')}</select>
+    <div class="field-label">对方姓名</div><input id="lnPerson" class="txt-input" placeholder="如：张三">
+    <div class="field-label">金额（支持算式）</div><input id="lnAmt" class="txt-input" type="text" placeholder="如 500 或 200+300">
+    <div class="field-label">日期</div><input id="lnDate" class="txt-input" type="date" value="${todayStr()}">
+    <div class="tip" id="lnHint">借出：从所选账户转出给对方；借入：转入所选账户。</div>
+    <button class="btn-primary" onclick="saveLoan()">保存</button>
+  </div>`;
+  window._lnType='out';
+  $('mask').classList.add('show');requestAnimationFrame(()=>$('sheet').classList.add('open'));
+}
+function lnType(t){window._lnType=t;$('lnOut').className=t==='out'?'on':'';$('lnIn').className=t==='in'?'on':'';$('lnHint').textContent=t==='out'?'借出：从所选账户转出给对方。':'借入：对方还款/借款转入所选账户。'}
+function saveLoan(){
+  const person=$('lnPerson').value.trim(),amount=calcExpr($('lnAmt').value),date=$('lnDate').value||todayStr();
+  const acc=S.accounts.find(a=>a.id===$('lnAcct').value);
+  if(!person){toast('请输入对方姓名');return}
+  if(amount===null||amount<=0){toast('请输入有效金额');return}
+  if(!acc){toast('请选择往来账户');return}
+  S.loans=S.loans||[];
+  S.loans.push({id:uid(),type:window._lnType,person,amount,date,settled:false,accountId:acc.id,accountName:acc.name});
+  acc.balance=Number((acc.balance+(window._lnType==='in'?amount:-amount)).toFixed(2));
+  save();closeSheet();renderAll();toast('已记录，账户余额已同步');
+}
+function toggleLoan(id){
+  const l=(S.loans||[]).find(x=>x.id===id);if(!l)return;
+  if(l.settled){cancelSettle(id);return}
+  openSettle(id);
+}
+function openSettle(id){
+  const l=(S.loans||[]).find(x=>x.id===id);if(!l)return;
+  const isOut=l.type==='out';
+  $('sheet').innerHTML=`<div class="sheet-head"><b>结清${isOut?'借出':'借入'}</b><span class="icon-btn" onclick="closeSheet()">${icon('x',16)}</span></div><div class="sheet-body">
+    <div class="tip" style="margin-bottom:12px">${isOut?'对方还款':'还款给对方'} <b>${l.person}</b> ${fmt(l.amount)} · 请选择用哪个账户${isOut?'收款':'付款'}</div>
+    <div class="field-label">结清账户</div><select id="setAcct" class="sel-input">${S.accounts.map(a=>`<option value="${a.id}" ${a.id===l.accountId?'selected':''}>${a.name}（${fmt(a.balance)}）</option>`).join('')}</select>
+    <button class="btn-primary" onclick="confirmSettle('${id}')">确认结清</button>
+  </div>`;
+  $('mask').classList.add('show');requestAnimationFrame(()=>$('sheet').classList.add('open'));
+}
+function confirmSettle(id){
+  const l=(S.loans||[]).find(x=>x.id===id);if(!l)return;
+  const acc=S.accounts.find(a=>a.id===$('setAcct').value);if(!acc){toast('请选择账户');return}
+  acc.balance=Number((acc.balance+(l.type==='out'?l.amount:-l.amount)).toFixed(2));
+  l.settled=true;l.settleAccountId=acc.id;l.settleAccountName=acc.name;
+  save();closeSheet();renderAll();toast('已结清，'+acc.name+' 余额已同步');
+}
+function cancelSettle(id){
+  const l=(S.loans||[]).find(x=>x.id===id);if(!l)return;
+  const acc=S.accounts.find(a=>a.id===(l.settleAccountId||l.accountId));
+  if(acc){const delta=l.type==='out'?l.amount:-l.amount;acc.balance=Number((acc.balance-delta).toFixed(2))}
+  l.settled=false;l.settleAccountId=null;l.settleAccountName=null;
+  save();renderAll();toast('已取消结清，余额已回滚');
+}
+function delLoan(id){
+  const l=(S.loans||[]).find(x=>x.id===id);if(!l)return;
+  const acc=S.accounts.find(a=>a.id===(l.settled?(l.settleAccountId||l.accountId):l.accountId));
+  if(acc){
+    const delta=l.type==='out'?l.amount:-l.amount;
+    acc.balance=Number((acc.balance+(l.settled?-delta:delta)).toFixed(2));
+  }
+  pushUndo();S.loans=S.loans.filter(x=>x.id!==id);save();renderAll();toast('已删除，余额已回滚',true);
+}
+function renderAll(){renderTabs();renderHome();renderStats();renderAssets();renderYear()}
+
+function spendableAccounts(){return S.accounts.filter(a=>!(a.type==='bank'&&a.deposit==='fixed'))}
+function accountOptions(type){
+  const list=type==='expense'?spendableAccounts():S.accounts;
+  return list.map(a=>`<option value="${a.name}">${a.name}${a.type==='bank'?(a.deposit==='fixed'?'（定期'+a.years+'年）':'（活期）'):''}</option>`).join('');
+}
+function acctChange(){
+  const a=S.accounts.find(x=>x.name===$('acct').value);
+  const tip=$('acctTip');if(!tip)return;
+  tip.innerHTML=a&&a.type==='bank'&&a.deposit==='fixed'?'<span style="color:var(--expense)">定期账户不支持支出，请更换账户</span>':(window._sheetType==='expense'?'定期账户不支持支出，已从列表排除。':'');
+}
+function openSheet(type,preCat){
+  let selCat=preCat||CAT[type][0].n,selSub=null;
+  const seg=`<div class="seg"><button id="segE" class="${type==='expense'?'on':''}" onclick="switchSeg('expense')">支出</button><button id="segI" class="${type==='income'?'on':''}" onclick="switchSeg('income')">收入</button></div>`;
+  $('sheet').innerHTML=`<div class="sheet-head"><b>记一笔</b><span class="icon-btn" onclick="closeSheet()">${icon('x',16)}</span></div><div class="sheet-body">${seg}
+    <div class="amt-input"><span>¥</span><input id="amt" type="number" inputmode="decimal" placeholder="0.00" autofocus></div>
+    <div class="quick-amt" id="quickAmt">${S.settings.quickAmounts.map(v=>`<span onclick="fillAmt(${v})">${v}</span>`).join('')}<span class="qa-edit" onclick="editQuickAmounts()">＋设置</span></div>
+    <div class="field-label">选择分类</div><div class="cat-grid" id="catGrid"></div>
+    <div class="field-label">二级分类</div><div class="subcats" id="subGrid"></div>
+    <div class="field-label">账户与备注</div><div class="input-row"><select id="acct" onchange="acctChange()">${accountOptions(type)}</select><input id="note" placeholder="备注（可选）"></div>
+    <div class="tip" id="acctTip">${type==='expense'?'定期账户不支持支出，已从列表排除。':''}</div>
+    <button class="btn-primary" onclick="saveTxn()">保存</button></div>`;
+  window._sheetType=type;window._selCat=selCat;window._selSub=null;
+  drawCat();
+  $('mask').classList.add('show');requestAnimationFrame(()=>$('sheet').classList.add('open'));
+  setTimeout(()=>$('amt').focus(),350);
+}
+function clearFilters(){search='';filterCat='';filterMin='';filterMax='';renderHome();toast('筛选已重置')}
+function fillAmt(v){$('amt').value=v}
+function editQuickAmounts(){
+  $('sheet').innerHTML=`<div class="sheet-head"><b>常用金额</b><span class="icon-btn" onclick="openSheet(window._sheetType||'expense')">${icon('x',16)}</span></div><div class="sheet-body">
+    <div class="field-label">常用金额（逗号分隔，最多 8 个）</div>
+    <input id="qaInput" class="txt-input" value="${S.settings.quickAmounts.join(',')}" placeholder="如 10,20,50,100">
+    <button class="btn-primary" onclick="saveQuickAmounts()">保存</button>
+  </div>`;
+}
+function saveQuickAmounts(){
+  const arr=$('qaInput').value.split(/[,，]/).map(x=>parseFloat(x)).filter(x=>!isNaN(x)&&x>0).slice(0,8);
+  S.settings.quickAmounts=arr.length?arr:[10,20,50,100];
+  save();openSheet(window._sheetType||'expense');toast('常用金额已更新');
+}
+function switchSeg(t){
+  window._sheetType=t;window._selCat=CAT[t][0].n;window._selSub=null;
+  $('segE').className=t==='expense'?'on':'';$('segI').className=t==='income'?'on':'';
+  if($('acct')){$('acct').innerHTML=accountOptions(t);acctChange()}
+  drawCat();
+}
+function drawCat(){
+  const t=window._sheetType;
+  $('catGrid').innerHTML=CAT[t].map(c=>`<div class="cat-item ${window._selCat===c.n?'sel':''}" onclick="pickCat('${c.n}')"><div class="ci" style="background:${c.bg}">${icon(c.i,21,c.c)}</div><span>${c.n}</span></div>`).join('');
+  const c=CATMAP[window._selCat];
+  $('subGrid').innerHTML=c.subs.map(s=>`<div class="subcat ${window._selSub===s?'sel':''}" onclick="pickSub('${s}')">${s}</div>`).join('');
+}
+function pickCat(n){window._selCat=n;window._selSub=null;drawCat()}
+function pickSub(s){window._selSub=s;drawCat()}
+function saveTxn(){
+  const amt=parseFloat($('amt').value);
+  if(!amt||amt<=0){toast('请输入金额');return}
+  const t=window._sheetType,cat=CATMAP[window._selCat];
+  const note=$('note').value.trim()||window._selSub||CAT[t][0].subs[0];
+  const accName=$('acct').value;
+  const accObj=S.accounts.find(a=>a.name===accName);
+  if(t==='expense'&&accObj&&accObj.type==='bank'&&accObj.deposit==='fixed'){toast('定期账户不支持支出，请更换账户');return}
+  const d=new Date();
+  S.txns.push({id:uid(),type:t,amount:amt,category:window._selCat,sub:window._selSub||cat.subs[0],account:accName,note,date:ym(d)+'-'+String(d.getDate()).padStart(2,'0')});
+  const acc=S.accounts.find(a=>a.name===accName);
+  if(acc)acc.balance+= (t==='income'?amt:-amt);
+  save();closeSheet();renderAll();toast('已记录 '+fmt(amt));
+}
+function openTxnActions(id){
+  const t=S.txns.find(x=>x.id===id);if(!t)return;
+  const c=CATMAP[t.category]||CATMAP.其他;
+  $('sheet').innerHTML=`<div class="sheet-head"><b>${t.category} · ${fmt(t.amount)}</b><span class="icon-btn" onclick="closeSheet()">${icon('x',16)}</span></div><div class="sheet-body">
+    <div class="tip" style="margin:0 0 12px">${t.note||t.sub} · ${t.account} · ${t.date}</div>
+    <button class="btn-primary" style="margin-top:4px" onclick="copyTxn('${id}')">复制这笔（记到今天）</button>
+    <button class="btn-ghost" style="width:100%;margin-top:10px" onclick="saveAsTemplate('${id}')">存为模板</button>
+    <button class="btn-ghost" style="width:100%;margin-top:10px;color:var(--expense)" onclick="closeSheet();delTxn('${id}')">删除这笔</button>
+  </div>`;
+  $('mask').classList.add('show');requestAnimationFrame(()=>$('sheet').classList.add('open'));
+}
+function saveAsTemplate(id){
+  const t=S.txns.find(x=>x.id===id);if(!t)return;
+  S.templates=S.templates||[];
+  S.templates.push({id:uid(),type:t.type,amount:t.amount,category:t.category,sub:t.sub,account:t.account,note:t.note});
+  save();closeSheet();toast('已存为模板');
+}
+function openTemplates(){
+  S.templates=S.templates||[];
+  $('sheet').innerHTML=`<div class="sheet-head"><b>记账模板</b><span class="icon-btn" onclick="openSheet('expense')">${icon('x',16)}</span></div><div class="sheet-body">
+    ${S.templates.length?S.templates.map(t=>{const c=CATMAP[t.category]||CATMAP.其他;return `<div class="list-row" onclick="useTemplate('${t.id}')"><span style="width:40px;height:40px;border-radius:12px;background:${c.bg};display:flex;align-items:center;justify-content:center">${icon(c.i,20,c.c)}</span><span class="lr-main">${t.category}<span class="lr-sub" style="display:block;font-weight:400">${t.note||t.sub} · ${t.account}</span></span><span class="lr-sub">${fmt(t.amount)} ›</span></div>`}).join(''):'<div class="empty">暂无模板。点账单 → 存为模板 创建。</div>'}
+  </div>`;
+  $('mask').classList.add('show');requestAnimationFrame(()=>$('sheet').classList.add('open'));
+}
+function useTemplate(id){
+  const t=(S.templates||[]).find(x=>x.id===id);if(!t)return;
+  const d=new Date();
+  S.txns.push(Object.assign({},t,{id:uid(),date:ym(d)+'-'+String(d.getDate()).padStart(2,'0')}));
+  const acc=S.accounts.find(a=>a.name===t.account);
+  if(acc)acc.balance+=(t.type==='income'?Number(t.amount):-Number(t.amount));
+  save();closeSheet();go('home');toast('模板已记账 '+fmt(t.amount));
+}
+function copyTxn(id){
+  const t=S.txns.find(x=>x.id===id);if(!t)return;
+  S.txns.push(Object.assign({},t,{id:uid(),date:todayStr()}));
+  save();closeSheet();go('home');toast('已复制到今天（金额/分类同原账单）');
+}
+function delTxn(id){
+  const t=S.txns.find(x=>x.id===id);if(!t)return;
+  // 直接删除，不用 confirm（预览 iframe 可能禁用弹窗）
+  const acc=S.accounts.find(a=>a.name===t.account);
+  if(acc)acc.balance+=(t.type==='income'?-Number(t.amount):Number(t.amount));
+  pushUndo();S.txns=S.txns.filter(x=>x.id!==id);save();renderAll();toast('已删除账单',true);
+}
+function openBudget(){
+  $('sheet').innerHTML=`<div class="sheet-head"><b>预算设置</b><span class="icon-btn" onclick="closeSheet()">${icon('x',16)}</span></div><div class="sheet-body">
+    <div class="field-label">月总预算</div><input id="bgTotal" class="txt-input" type="text" value="${S.budget.total}" placeholder="如 6000，支持算式 6000-500">
+    <div class="tip">设置后明细页「本月预算」进度与提示会同步更新</div>
+    <button class="btn-primary" onclick="saveBudget()">保存预算</button>
+  </div>`;
+  $('mask').classList.add('show');requestAnimationFrame(()=>$('sheet').classList.add('open'));
+}
+function saveBudget(){
+  const t=calcExpr($('bgTotal').value);
+  if(t===null||t<0){toast('请输入有效总预算');return}
+  S.budget.total=t;
+  save();closeSheet();renderAll();toast('预算已保存 '+fmt(t));
+}
+const ACCT_TYPES=[['cash','现金'],['bank','储蓄卡'],['wechat','微信钱包'],['alipay','支付宝'],['credit','信用卡']];
+function openAcct(id){
+  const a=id?S.accounts.find(x=>x.id===id):null;
+  const dep=a&&a.deposit||'demand';
+  $('sheet').innerHTML=`<div class="sheet-head"><b>${a?'编辑账户':'新增账户'}</b><span class="icon-btn" onclick="closeSheet()">${icon('x',16)}</span></div><div class="sheet-body">
+    <div class="field-label">账户名称</div><input id="acName" class="txt-input" placeholder="如：招商银行" value="${a?a.name:''}">
+    <div class="field-label">账户类型</div><select id="acType" class="sel-input" onchange="acTypeChange()">${ACCT_TYPES.map(([v,l])=>`<option value="${v}" ${a&&a.type===v?'selected':''}>${l}</option>`).join('')}</select>
+    <div id="depositWrap" style="display:${a&&a.type==='bank'?'block':'none'}">
+      <div class="field-label">存款类型</div><select id="acDeposit" class="sel-input" onchange="acDepositChange()"><option value="demand" ${dep==='demand'?'selected':''}>活期</option><option value="fixed" ${dep==='fixed'?'selected':''}>定期</option></select>
+      <div id="fixedWrap" style="display:${dep==='fixed'?'block':'none'}">
+        <div class="field-label">存入日期</div><input id="acStart" class="txt-input" type="date" value="${(a&&a.startDate)||todayStr()}" onchange="calcMaturity()">
+        <div class="field-label">存入年限</div><input id="acYears" class="txt-input" type="text" placeholder="如 1 / 2 / 3，可含小数" value="${(a&&a.years)||'1'}" oninput="calcMaturity()">
+        <div class="field-label">到期日期（自动计算，可修改）</div><input id="acEnd" class="txt-input" type="date" value="${(a&&a.endDate)||''}">
+      </div>
+    </div>
+    <div class="field-label">当前余额（支持计算，如 100-2 → 98）</div><input id="acBal" class="txt-input" type="text" value="${a?a.balance:0}" oninput="previewCalc()" placeholder="可直接输入算式">
+    <div class="tip" id="calcPreview"></div>
+    <button class="btn-primary" onclick="saveAcct('${id||''}')">保存</button>
+    ${a?`<button class="btn-ghost" style="width:100%;margin-top:10px;color:var(--expense)" onclick="delAcct('${id}')">删除账户</button>`:''}
+  </div>`;
+  $('mask').classList.add('show');requestAnimationFrame(()=>$('sheet').classList.add('open'));
+}
+function acTypeChange(){
+  const isBank=$('acType').value==='bank';
+  $('depositWrap').style.display=isBank?'block':'none';
+  if(isBank)acDepositChange();
+}
+function acDepositChange(){
+  const fixed=$('acDeposit').value==='fixed';
+  $('fixedWrap').style.display=fixed?'block':'none';
+  if(fixed)calcMaturity();
+}
+function calcMaturity(){
+  const s=$('acStart').value,y=parseFloat(calcExpr($('acYears').value));
+  if(!s||isNaN(y)||y<=0)return;
+  const d=new Date(s+'T00:00:00');d.setFullYear(d.getFullYear()+Math.floor(y));
+  d.setMonth(d.getMonth()+Math.round((y-Math.floor(y))*12));
+  $('acEnd').value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function previewCalc(){
+  const el=$('calcPreview');if(!el)return;
+  const v=calcExpr($('acBal').value);
+  el.innerHTML=v===null?'':'<span style="color:var(--pri)">= '+fmt(v)+'</span>';
+}
+function saveAcct(id){
+  const name=$('acName').value.trim(),type=$('acType').value,bal=calcExpr($('acBal').value);
+  if(!name){toast('请输入账户名称');return}
+  if(bal===null){toast('请输入有效余额或算式');return}
+  const isBank=type==='bank';
+  const deposit=isBank?$('acDeposit').value:'demand';
+  const fixed=isBank&&deposit==='fixed';
+  const extra=fixed?{deposit:'fixed',startDate:$('acStart').value,years:$('acYears').value.trim(),endDate:$('acEnd').value}:{deposit:'demand',startDate:'',years:'',endDate:''};
+  if(fixed&&!extra.startDate){toast('请选择存入日期');return}
+  if(id){const a=S.accounts.find(x=>x.id===id);if(a){Object.assign(a,{name,type,balance:bal},extra)}}
+  else{S.accounts.push(Object.assign({id:uid(),name,type,balance:bal},extra))}
+  save();closeSheet();renderAll();toast(id?'账户已更新':'账户已添加');
+}
+function delAcct(id){
+  const a=S.accounts.find(x=>x.id===id);if(!a)return;
+  pushUndo();S.accounts=S.accounts.filter(x=>x.id!==id);save();closeSheet();renderAll();toast('账户已删除',true);
+}
+function openAdjust(){
+  $('sheet').innerHTML=`<div class="sheet-head"><b>余额调整</b><span class="icon-btn" onclick="closeSheet()">${icon('x',16)}</span></div><div class="sheet-body">
+    <div class="field-label">账户</div><select id="adAcct" class="sel-input">${S.accounts.map(a=>`<option value="${a.id}">${a.name}（${fmt(a.balance)}）</option>`).join('')}</select>
+    <div class="field-label">调整额（增加填正数，减少填负数；支持算式如 500-20）</div><input id="adDelta" class="txt-input" type="text" placeholder="如：+500 或 -200">
+    <div class="field-label">备注</div><input id="adNote" class="txt-input" placeholder="如：工资到账 / 取现">
+    <button class="btn-primary" onclick="saveAdjust()">保存调整</button>
+  </div>`;
+  $('mask').classList.add('show');requestAnimationFrame(()=>$('sheet').classList.add('open'));
+}
+function saveAdjust(){
+  const a=S.accounts.find(x=>x.id===$('adAcct').value),delta=calcExpr($('adDelta').value),note=$('adNote').value.trim();
+  if(!a){toast('请选择账户');return}
+  if(delta===null||delta===0){toast('请输入调整金额');return}
+  a.balance=Number((a.balance+delta).toFixed(2));
+  S.assetLogs=S.assetLogs||[];
+  S.assetLogs.push({date:todayStr(),name:a.name,delta,note});
+  save();closeSheet();renderAll();toast('余额已调整 '+(delta>=0?'+':'')+fmt(delta));
+}
+function openTransfer(){
+  $('sheet').innerHTML=`<div class="sheet-head"><b>账户转账</b><span class="icon-btn" onclick="closeSheet()">${icon('x',16)}</span></div><div class="sheet-body">
+    <div class="field-label">转出账户</div><select id="from" style="width:100%;border:1px solid var(--border);border-radius:11px;padding:12px;font-size:14px">${S.accounts.map(a=>`<option value="${a.name}">${a.name}${a.type==='bank'?(a.deposit==='fixed'?'（定期'+a.years+'年）':'（活期）'):''}</option>`).join('')}</select>
+    <div class="field-label">转入账户</div><select id="to" style="width:100%;border:1px solid var(--border);border-radius:11px;padding:12px;font-size:14px">${S.accounts.map(a=>`<option value="${a.name}">${a.name}${a.type==='bank'?(a.deposit==='fixed'?'（定期'+a.years+'年）':'（活期）'):''}</option>`).join('')}</select>
+    <div class="field-label">金额</div><div class="amt-input"><span>¥</span><input id="tamt" type="number" placeholder="0.00"></div>
+    <button class="btn-primary" onclick="saveTransfer()">确认转账</button></div>`;
+  $('mask').classList.add('show');requestAnimationFrame(()=>$('sheet').classList.add('open'));
+}
+function saveTransfer(){
+  const f=S.accounts.find(a=>a.name===$('from').value),t=S.accounts.find(a=>a.name===$('to').value),amt=parseFloat($('tamt').value);
+  if(!f||!t||f===t){toast('请选择不同账户');return}
+  if(!amt||amt<=0){toast('请输入金额');return}
+  if(f.balance-amt<0){toast('转出账户余额不足');return}
+  f.balance-=amt;t.balance+=amt;save();closeSheet();renderAll();toast('转账成功 '+fmt(amt));
+}
+function closeSheet(){$('sheet').classList.remove('open');$('mask').classList.remove('show')}
+let undoSnap=null;
+function pushUndo(){undoSnap=JSON.stringify(S)}
+function doUndo(){
+  if(!undoSnap){toast('没有可撤销的操作');return}
+  try{S=JSON.parse(undoSnap);normalize();save();undoSnap=null;renderAll();toast('已撤销')}
+  catch(e){toast('撤销失败')}
+}
+function toast(m,canUndo){
+  const t=$('toast');
+  t.innerHTML=canUndo?`${m} <span style="margin-left:10px;color:#8AB4FF;font-weight:600;cursor:pointer" onclick="doUndo()">撤销</span>`:m;
+  t.classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(()=>t.classList.remove('show'),canUndo?4000:1800);
+}
+$('mask').addEventListener('click',closeSheet);
+$('fab').addEventListener('click',()=>openSheet('expense'));
+renderAll();
+</script>
+</body>
+</html>
