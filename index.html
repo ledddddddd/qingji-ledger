@@ -68,11 +68,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Micr
 .legend-row .lg-name{flex:1;color:var(--text-2)}
 .legend-row .lg-val{font-weight:600}
 .donut-wrap{display:flex;align-items:center;gap:14px}
-.bars{display:flex;align-items:flex-end;justify-content:space-between;height:130px;gap:6px;padding-top:10px}
-.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
-.bar-pair{display:flex;gap:3px;align-items:flex-end;height:100px}
-.bar{width:11px;border-radius:4px 4px 0 0;min-height:3px}
-.bar-col small{font-size:10px;color:var(--text-3)}
+.bars{display:flex;align-items:flex-end;justify-content:space-between;height:130px;gap:2px;padding-top:10px}
+.bar-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bar-pair{display:flex;gap:2px;align-items:flex-end;height:100px;width:100%;justify-content:center}
+.bar{flex:1;max-width:9px;border-radius:4px 4px 0 0;min-height:3px}
+.bar-col small{font-size:9px;color:var(--text-3);white-space:nowrap}
 .net-card{background:linear-gradient(135deg,#243B6B,#3B6FE0);color:#fff;border:none}
 .net-label{font-size:12px;opacity:.8}
 .net-big{font-size:34px;font-weight:700;margin:6px 0 18px;letter-spacing:-1px}
@@ -126,23 +126,24 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Micr
 .btn-primary{width:100%;border:none;background:var(--primary);color:#fff;font-size:15px;font-weight:700;padding:14px;border-radius:13px;margin-top:22px;cursor:pointer}
 .btn-ghost{border:none;background:#F2F4F8;color:var(--text-2);font-size:13px;padding:10px 14px;border-radius:11px;cursor:pointer;font-weight:600}
 .toast{position:absolute;bottom:150px;left:50%;transform:translateX(-50%) translateY(10px);background:rgba(26,34,51,.92);color:#fff;font-size:13px;padding:10px 18px;border-radius:20px;opacity:0;pointer-events:none;transition:all .25s;z-index:20;white-space:nowrap}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
 .empty{text-align:center;color:var(--text-3);font-size:13px;padding:30px 0}
 .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .cal-title{font-size:15px;font-weight:700}
 .cal-nav{display:flex;gap:6px}
 .cal-nav .icon-btn{width:28px;height:28px}
-.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-.cal-wd{text-align:center;font-size:10px;color:var(--text-3);padding:2px 0 6px}
-.cal-cell{aspect-ratio:1/1;min-height:36px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;border:1px solid transparent;transition:transform .1s}
+.cal-wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;width:100%;margin-bottom:4px}
+.cal-wd-cell{text-align:center;font-size:10px;color:var(--text-3);height:16px;line-height:16px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:38px;gap:4px;width:100%}
+.cal-cell{height:38px;min-width:0;overflow:hidden;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;border:1px solid transparent;transition:transform .1s}
 .cal-cell:active{transform:scale(.92)}
 .cal-cell.empty{cursor:default;background:transparent!important}
 .cal-cell .d{font-size:11px;line-height:1}
-.cal-cell .a{font-size:9px;margin-top:3px;font-weight:600;line-height:1}
+.cal-cell .a{font-size:8px;margin-top:2px;font-weight:600;line-height:1;white-space:nowrap}
 .cal-cell.today{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary) inset}
-.cal-foot{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:10px;color:var(--text-3)}
-.cal-scale{display:flex;align-items:center;gap:4px}
-.cal-scale i{width:13px;height:13px;border-radius:3px;display:inline-block}
+.cal-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:12px;font-size:10px;color:var(--text-3)}
+.cal-scale{display:flex;align-items:center;gap:3px}
+.cal-scale i{width:11px;height:11px;border-radius:3px;display:inline-block}
 .ms-sel{border:none;background:transparent;font-size:13px;font-weight:700;color:var(--ink2);outline:none;cursor:pointer;padding:1px 0;max-width:78px;-webkit-appearance:none;appearance:none;text-align:center}
 .month-nav{gap:2px}
 .txt-input,.sel-input{width:100%;border:1px solid var(--border);border-radius:11px;padding:11px 12px;font-size:14px;color:var(--text);background:#fff;outline:none}
@@ -154,6 +155,17 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Micr
 .filter-row{display:flex;gap:6px;margin-bottom:12px}
 .filter-row select,.filter-row input{border:1px solid var(--border);border-radius:10px;padding:8px 9px;font-size:12px;color:var(--text);background:#fff;outline:none;min-width:0}
 .filter-row select{flex:1.3} .filter-row input{flex:1;width:0}
+.query-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.query-grid .q-full{grid-column:1/-1}
+.query-grid input,.query-grid select{width:100%;border:1px solid var(--border);border-radius:10px;padding:9px 10px;font-size:12px;color:var(--text);background:#fff;outline:none}
+.query-res{margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.query-res .qr-total{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--text-2)}
+.query-res .qr-total strong{font-size:20px;color:var(--expense)}
+.query-res .qr-row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px}
+.query-res .qr-row:last-child{border-bottom:none}
+.query-res .qr-row .l{flex:1;min-width:0}
+.query-res .qr-row .l small{display:block;color:var(--text-3);font-size:10px}
+.query-res .qr-row .v{font-weight:700;white-space:nowrap}
 .log-row{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid var(--border);font-size:12px}
 .log-row:last-child{border-bottom:none}
 .log-row .ld{color:var(--text-3);min-width:44px}
@@ -419,13 +431,6 @@ function renderTabs(){
 function go(k){tab=k;document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$('screen-'+k).classList.add('active');renderTabs();$('screens').scrollTop=0;renderAll()}
 
 function renderHome(){
-  const txns=monthTxns().filter(t=>{
-    if(search&&!(t.category+t.note+t.sub+t.account).toLowerCase().includes(search.toLowerCase()))return false;
-    if(filterCat&&t.category!==filterCat)return false;
-    if(filterMin!==''&&Number(t.amount)<Number(filterMin))return false;
-    if(filterMax!==''&&Number(t.amount)>Number(filterMax))return false;
-    return true;
-  });
   const out=sum('expense'),inc=sum('income');
   const bp=Math.min(100,Math.round(out/S.budget.total*100));
   const bc=bp>=100?'over':bp>=80?'warn':'';
@@ -455,32 +460,52 @@ function renderHome(){
   <div class="section-title">快捷记账 <span><span class="more" onclick="openTemplates()" style="margin-right:12px">模板</span><span class="more" onclick="openSheet('expense')">全部 ›</span></span></div>
   <div class="quick-grid">${quick.map(c=>`<div class="quick-item" onclick="openSheet('expense','${c.n}')"><div class="quick-ic" style="background:${c.bg}">${icon(c.i,22,c.c)}</div><span>${c.n}</span></div>`).join('')}</div>
   <div class="section-title">账单流水 <span class="more" onclick="clearFilters()" style="font-size:11px">重置筛选</span></div>
-  <div class="search-box">${icon('search',16)}<input placeholder="搜索分类、备注、账户" value="${search}" oninput="search=this.value;renderHome()"></div>
+  <div class="search-box">${icon('search',16)}<input id="searchInput" placeholder="搜索分类、备注、账户" value="${search}" oninput="onSearchInput(this.value)"></div>
   <div class="filter-row">
-    <select onchange="filterCat=this.value;renderHome()"><option value="">全部分类</option>${[...new Set(S.txns.map(t=>t.category))].map(c=>`<option value="${c}" ${filterCat===c?'selected':''}>${c}</option>`).join('')}</select>
-    <input type="number" placeholder="最小" value="${filterMin}" onchange="filterMin=this.value;renderHome()">
-    <input type="number" placeholder="最大" value="${filterMax}" onchange="filterMax=this.value;renderHome()">
-  </div>`;
-  if(!txns.length){html+='<div class="empty">本月还没有账单，点下方 + 记一笔</div>'}
-  else{
-    const groups={};txns.slice().sort((a,b)=>b.date.localeCompare(a.date)).forEach(t=>{(groups[t.date]=groups[t.date]||[]).push(t)});
-    Object.keys(groups).sort((a,b)=>b.localeCompare(a)).forEach(d=>{
-      const list=groups[d];const dOut=list.filter(t=>t.type==='expense').reduce((a,b)=>a+Number(b.amount),0);const dIn=list.filter(t=>t.type==='income').reduce((a,b)=>a+Number(b.amount),0);
-      html+=`<div class="day-group"><div class="day-head"><span>${d.slice(5).replace('-','月')}日</span><span>支出 ${fmt(dOut)}${dIn?' · 收入 '+fmt(dIn):''}</span></div>`;
-      list.forEach(t=>{
-        const c=CATMAP[t.category]||CATMAP.其他;
-        html+=`<div class="txn" onclick="openTxnActions('${t.id}')"><div class="txn-ic" style="background:${c.bg}">${icon(c.i,20,c.c)}</div><div class="txn-main"><b>${t.category}</b><small>${t.note||t.sub} · ${t.account}</small></div><div class="txn-amt ${t.type==='income'?'in':'out'}">${t.type==='income'?'+':'-'}${fmt(t.amount)}</div></div>`;
-      });
-      html+='</div>';
-    });
-  }
+    <select onchange="filterCat=this.value;renderTxnList()"><option value="">全部分类</option>${[...new Set(S.txns.map(t=>t.category))].map(c=>`<option value="${c}" ${filterCat===c?'selected':''}>${c}</option>`).join('')}</select>
+    <input type="number" placeholder="最小" value="${filterMin}" onchange="filterMin=this.value;renderTxnList()">
+    <input type="number" placeholder="最大" value="${filterMax}" onchange="filterMax=this.value;renderTxnList()">
+  </div>
+  <div id="txnList"></div>`;
   $('screen-home').innerHTML=html;
+  renderTxnList();
+}
+function onSearchInput(v){
+  search=v;
+  const pos=$('searchInput').selectionStart;
+  renderTxnList();
+  const el=$('searchInput');if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(e){}}
+}
+function filteredTxns(){
+  return monthTxns().filter(t=>{
+    if(search&&!(t.category+t.note+t.sub+t.account).toLowerCase().includes(search.toLowerCase()))return false;
+    if(filterCat&&t.category!==filterCat)return false;
+    if(filterMin!==''&&Number(t.amount)<Number(filterMin))return false;
+    if(filterMax!==''&&Number(t.amount)>Number(filterMax))return false;
+    return true;
+  });
+}
+function renderTxnList(){
+  const txns=filteredTxns(),box=$('txnList');if(!box)return;
+  if(!txns.length){box.innerHTML='<div class="empty">本月还没有符合条件的账单</div>';return}
+  const groups={};txns.slice().sort((a,b)=>b.date.localeCompare(a.date)).forEach(t=>{(groups[t.date]=groups[t.date]||[]).push(t)});
+  let html='';
+  Object.keys(groups).sort((a,b)=>b.localeCompare(a)).forEach(d=>{
+    const list=groups[d];const dOut=list.filter(t=>t.type==='expense').reduce((a,b)=>a+Number(b.amount),0);const dIn=list.filter(t=>t.type==='income').reduce((a,b)=>a+Number(b.amount),0);
+    html+=`<div class="day-group"><div class="day-head"><span>${d.slice(5).replace('-','月')}日</span><span>支出 ${fmt(dOut)}${dIn?' · 收入 '+fmt(dIn):''}</span></div>`;
+    list.forEach(t=>{
+      const c=CATMAP[t.category]||CATMAP.其他;
+      html+=`<div class="txn" onclick="openTxnActions('${t.id}')"><div class="txn-ic" style="background:${c.bg}">${icon(c.i,20,c.c)}</div><div class="txn-main"><b>${t.category}</b><small>${t.note||t.sub} · ${t.account}</small></div><div class="txn-amt ${t.type==='income'?'in':'out'}">${t.type==='income'?'+':'-'}${fmt(t.amount)}</div></div>`;
+    });
+    html+='</div>';
+  });
+  box.innerHTML=html;
 }
 
 function calData(m){
   const[y,mm]=m.split('-').map(Number);
   const days=new Date(y,mm,0).getDate();
-  const first=(new Date(y,mm-1,1).getDay()+6)%7;
+  const first=new Date(y,mm-1,1).getDay();
   const daily={};
   S.txns.filter(t=>t.date.startsWith(m)).forEach(t=>{
     const d=Number(t.date.slice(8,10));
@@ -503,19 +528,19 @@ function renderCalCard(){
   const[y,mm]=m.split('-').map(Number);
   const today=new Date(),isCur=(ym(today)===m);
   let cells='';
-  for(let i=0;i<d.first;i++)cells+='<div class="cal-cell empty"></div>';
   for(let day=1;day<=d.days;day++){
     const info=d.daily[day]||{out:0,in:0};
     const c=calColor(info.out,mx);
     const isToday=isCur&&today.getDate()===day;
-    const amt=info.out>=1000?(info.out/1000).toFixed(1)+'k':(info.out?Math.round(info.out):'');
+    const amt=info.out?Math.round(info.out):'';
     cells+=`<div class="cal-cell ${isToday?'today':''}" style="background:${c.bg};color:${c.fg}" onclick="showDay('${m}-${String(day).padStart(2,'0')}')"><span class="d">${day}</span>${amt?`<span class="a">${amt}</span>`:''}</div>`;
   }
+  const wd=['日','一','二','三','四','五','六'].map(x=>`<span class="cal-wd-cell">${x}</span>`).join('');
   const monSum=Object.values(d.daily).reduce((a,b)=>a+b.out,0);
   return `<div class="card">
     <div class="cal-head"><span class="cal-title">${y}年${Number(mm)}月 · 每日开销</span><span class="cal-nav"><span class="icon-btn" onclick="shiftMonth(-1)">${icon('chevL',15)}</span><span class="icon-btn" onclick="shiftMonth(1)">${icon('chevR',15)}</span></span></div>
-    <div class="cal-wd">${['一','二','三','四','五','六','日'].map(x=>`<span>${x}</span>`).join('')}</div>
-    <div class="cal-grid">${cells}</div>
+    <div class="cal-wd">${wd}</div>
+    <div class="cal-grid">${'<div class="cal-cell empty"></div>'.repeat(d.first)+cells}</div>
     <div class="cal-foot"><span>本月支出 ${fmt(monSum)} · 点日期看明细</span><span class="cal-scale">少 <i style="background:#FDF0EF"></i><i style="background:#FBE0DE"></i><i style="background:#F4A8A4"></i><i style="background:#E8615B"></i> 多</span></div>
   </div>`;
 }
@@ -542,7 +567,7 @@ function renderYear(){
   const yIn=Object.values(yearly).reduce((a,b)=>a+b.in,0);
   const mx=Math.max(1,...Object.values(yearly).map(x=>Math.max(x.out,x.in)));
   const cols=Object.entries(yearly).map(([m,v])=>`<div class="bar-col"><div class="bar-pair"><div class="bar" style="height:${Math.max(3,v.in/mx*90)}px;background:#2FA37B"></div><div class="bar" style="height:${Math.max(3,v.out/mx*90)}px;background:#E8615B"></div></div><small>${m}月</small></div>`).join('');
-  const rows=Object.entries(yearly).map(([m,v])=>`<div class="txn" onclick="setMonth(${y},${m});go('home')"><div class="txn-main"><b>${m}月</b><small>点此查看该月明细</small></div><div class="txn-amt out">-${fmt(v.out)}</div><div class="txn-amt in" style="margin-left:12px">+${fmt(v.in)}</div></div>`).join('');
+  const rows=Object.entries(yearly).map(([m,v])=>`<div class="txn" onclick="setMonth(${y},${m});go('home')"><div class="txn-main"><b>${m}月</b><small>点此查看该月明细</small></div><div style="text-align:right;flex:0 0 auto"><div class="txn-amt out" style="font-size:13px">-${fmt(v.out)}</div><div class="txn-amt in" style="font-size:12px">+${fmt(v.in)}</div></div></div>`).join('');
   const activeM=Object.values(yearly).filter(v=>v.out||v.in).length;
   $('screen-year').innerHTML=`
   <div class="page-head"><div class="page-title">年度</div><div class="month-pick month-nav"><select class="ms-sel" onchange="setYear(this.value)">${yearOptsFor(y)}</select></div></div>
@@ -565,7 +590,39 @@ function renderStats(){
   <div class="card"><div class="tri"><div><span>支出</span><strong style="color:var(--expense)">${fmt(out)}</strong></div><div><span>收入</span><strong style="color:var(--income)">${fmt(inc)}</strong></div><div><span>结余</span><strong>${fmt(inc-out)}</strong></div></div></div>
   ${renderCalCard()}
   <div class="card"><div class="section-title" style="margin:0 0 10px">支出结构</div><div class="donut-wrap"><svg width="120" height="120" viewBox="0 0 120 120">${donut}<text x="60" y="56" text-anchor="middle" font-size="11" fill="#9CA3AF">总支出</text><text x="60" y="74" text-anchor="middle" font-size="14" font-weight="700" fill="#1A2233">${fmt(out).replace('¥','¥')}</text></svg><div class="chart-legend">${legend||'<span class="tip">暂无数据</span>'}</div></div></div>
+  ${renderQueryCard()}
+  <div id="queryResult"></div>
   <div class="card" onclick="go('year')" style="cursor:pointer"><div class="section-title" style="margin:0">年度账单 <span class="more">查看 ${Number(S.viewMonth.slice(0,4))} 年报 ›</span></div><div class="tip">全年支出、收入、12 月分布与逐月明细 →</div></div>`;
+}
+function renderQueryCard(){
+  const firstDay=S.viewMonth+'-01';
+  const lastDay=(()=>{const[y,m]=S.viewMonth.split('-').map(Number);const d=new Date(y,m,0);return ym(d)+'-'+String(d.getDate()).padStart(2,'0')})();
+  const qs=window._qStart||firstDay,qe=window._qEnd||lastDay,qc=window._qCat||'';
+  return `<div class="card"><div class="section-title" style="margin:0 0 10px">区间开销查询</div>
+    <div class="query-grid">
+      <div><div class="field-label" style="margin:0 0 4px">起始日期</div><input id="qStart" type="date" value="${qs}"></div>
+      <div><div class="field-label" style="margin:0 0 4px">结束日期</div><input id="qEnd" type="date" value="${qe}"></div>
+      <div class="q-full"><div class="field-label" style="margin:6px 0 4px">开销项目（可输入任意关键词，留空=全部）</div><input id="qCat" list="qCatList" value="${qc}" placeholder="如：餐饮 / 外卖 / 咖啡 / 交通"><datalist id="qCatList">${[...new Set(S.txns.filter(t=>t.type==='expense').flatMap(t=>[t.category,t.sub,t.note].filter(Boolean)))].map(c=>`<option value="${c}">`).join('')}</datalist></div>
+    </div>
+    <button class="btn-primary" style="margin-top:12px" onclick="runQuery()">查询</button>
+    <div class="tip">按分类、二级分类或备注模糊匹配；显示匹配的全部笔数。</div>
+  </div>`;
+}
+function runQuery(){
+  const s=$('qStart').value,e=$('qEnd').value,c=($('qCat').value||'').trim();
+  window._qStart=s;window._qEnd=e;window._qCat=c;
+  const box=$('queryResult');
+  if(!s||!e||s>e){box.innerHTML='<div class="card"><div class="empty">起始日期不能晚于结束日期</div></div>';return}
+  const kw=c.toLowerCase();
+  const list=S.txns.filter(t=>{
+    if(t.type!=='expense'||t.date<s||t.date>e)return false;
+    if(!kw)return true;
+    return [t.category,t.sub,t.note].some(x=>(x||'').toLowerCase().includes(kw));
+  }).sort((a,b)=>b.date.localeCompare(a.date));
+  const total=list.reduce((a,b)=>a+Number(b.amount),0);
+  const rows=list.map(t=>`<div class="qr-row"><span class="l">${t.category}<small>${t.date} · ${t.note||t.sub}</small></span><span class="v">-${fmt(t.amount)}</span></div>`).join('');
+  box.innerHTML=`<div class="card"><div class="section-title" style="margin:0 0 8px">${c||'全部开销'} · ${s} 至 ${e}</div><div class="qr-total"><span>共 ${list.length} 笔支出</span><strong>${fmt(total)}</strong></div><div class="query-res">${rows||'<div class="empty">该区间无匹配支出</div>'}</div></div>`;
+  try{const off=$('queryResult').offsetTop;if(off)$('screens').scrollTop=off}catch(e){}
 }
 
 function renderAssets(){
@@ -687,12 +744,13 @@ function cancelSettle(id){
 }
 function delLoan(id){
   const l=(S.loans||[]).find(x=>x.id===id);if(!l)return;
+  pushUndo();
   const acc=S.accounts.find(a=>a.id===(l.settled?(l.settleAccountId||l.accountId):l.accountId));
   if(acc){
     const delta=l.type==='out'?l.amount:-l.amount;
     acc.balance=Number((acc.balance+(l.settled?-delta:delta)).toFixed(2));
   }
-  pushUndo();S.loans=S.loans.filter(x=>x.id!==id);save();renderAll();toast('已删除，余额已回滚',true);
+  S.loans=S.loans.filter(x=>x.id!==id);save();renderAll();toast('已删除，余额已回滚',true);
 }
 function renderAll(){renderTabs();renderHome();renderStats();renderAssets();renderYear()}
 
@@ -723,6 +781,7 @@ function openSheet(type,preCat){
   setTimeout(()=>$('amt').focus(),350);
 }
 function clearFilters(){search='';filterCat='';filterMin='';filterMax='';renderHome();toast('筛选已重置')}
+function clearSearch(){search='';filterCat='';filterMin='';filterMax='';renderHome()}
 function fillAmt(v){$('amt').value=v}
 function editQuickAmounts(){
   $('sheet').innerHTML=`<div class="sheet-head"><b>常用金额</b><span class="icon-btn" onclick="openSheet(window._sheetType||'expense')">${icon('x',16)}</span></div><div class="sheet-body">
@@ -783,10 +842,14 @@ function saveAsTemplate(id){
 }
 function openTemplates(){
   S.templates=S.templates||[];
-  $('sheet').innerHTML=`<div class="sheet-head"><b>记账模板</b><span class="icon-btn" onclick="openSheet('expense')">${icon('x',16)}</span></div><div class="sheet-body">
-    ${S.templates.length?S.templates.map(t=>{const c=CATMAP[t.category]||CATMAP.其他;return `<div class="list-row" onclick="useTemplate('${t.id}')"><span style="width:40px;height:40px;border-radius:12px;background:${c.bg};display:flex;align-items:center;justify-content:center">${icon(c.i,20,c.c)}</span><span class="lr-main">${t.category}<span class="lr-sub" style="display:block;font-weight:400">${t.note||t.sub} · ${t.account}</span></span><span class="lr-sub">${fmt(t.amount)} ›</span></div>`}).join(''):'<div class="empty">暂无模板。点账单 → 存为模板 创建。</div>'}
+  $('sheet').innerHTML=`<div class="sheet-head"><b>记账模板</b><span class="icon-btn" onclick="closeSheet()">${icon('x',16)}</span></div><div class="sheet-body">
+    ${S.templates.length?S.templates.map(t=>{const c=CATMAP[t.category]||CATMAP.其他;return `<div class="list-row"><span onclick="useTemplate('${t.id}')" style="display:flex;align-items:center;gap:10px;flex:1;min-width:0"><span style="width:40px;height:40px;border-radius:12px;background:${c.bg};display:flex;align-items:center;justify-content:center;flex:0 0 auto">${icon(c.i,20,c.c)}</span><span class="lr-main">${t.category}<span class="lr-sub" style="display:block;font-weight:400">${t.note||t.sub} · ${t.account}</span></span></span><span class="lr-sub" onclick="useTemplate('${t.id}')" style="cursor:pointer">${fmt(t.amount)}</span><span class="acct-edit" onclick="delTemplate('${t.id}')" title="删除模板">${icon('x',15)}</span></div>`}).join(''):'<div class="empty">暂无模板。点账单 → 存为模板 创建。</div>'}
+    <div class="tip">点模板直接记账；点 ✕ 删除模板。</div>
   </div>`;
   $('mask').classList.add('show');requestAnimationFrame(()=>$('sheet').classList.add('open'));
+}
+function delTemplate(id){
+  pushUndo();S.templates=(S.templates||[]).filter(x=>x.id!==id);save();openTemplates();toast('模板已删除',true);
 }
 function useTemplate(id){
   const t=(S.templates||[]).find(x=>x.id===id);if(!t)return;
@@ -803,10 +866,11 @@ function copyTxn(id){
 }
 function delTxn(id){
   const t=S.txns.find(x=>x.id===id);if(!t)return;
+  pushUndo();
   // 直接删除，不用 confirm（预览 iframe 可能禁用弹窗）
   const acc=S.accounts.find(a=>a.name===t.account);
   if(acc)acc.balance+=(t.type==='income'?-Number(t.amount):Number(t.amount));
-  pushUndo();S.txns=S.txns.filter(x=>x.id!==id);save();renderAll();toast('已删除账单',true);
+  S.txns=S.txns.filter(x=>x.id!==id);save();renderAll();toast('已删除账单',true);
 }
 function openBudget(){
   $('sheet').innerHTML=`<div class="sheet-head"><b>预算设置</b><span class="icon-btn" onclick="closeSheet()">${icon('x',16)}</span></div><div class="sheet-body">
@@ -921,8 +985,11 @@ let undoSnap=null;
 function pushUndo(){undoSnap=JSON.stringify(S)}
 function doUndo(){
   if(!undoSnap){toast('没有可撤销的操作');return}
-  try{S=JSON.parse(undoSnap);normalize();save();undoSnap=null;renderAll();toast('已撤销')}
-  catch(e){toast('撤销失败')}
+  try{
+    S=JSON.parse(undoSnap);normalize();save();undoSnap=null;renderAll();
+    if($('sheet').classList.contains('open')&&$('sheet').innerHTML.indexOf('记账模板')>=0)openTemplates();
+    toast('已撤销');
+  }catch(e){toast('撤销失败')}
 }
 function toast(m,canUndo){
   const t=$('toast');
