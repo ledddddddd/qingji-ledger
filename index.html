@@ -2,8 +2,17 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>轻记 · 记账 App 原型</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#3B6FE0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="轻记">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<title>轻记 · 个人记账</title>
 <style>
 :root{
   --primary:#3B6FE0; --primary-dark:#2C56BC; --primary-soft:#EAF1FF;
@@ -197,6 +206,15 @@ body.theme-dark .bar-track{background:#2A3343}
 body.theme-dark .cal-cell.empty{background:transparent}
 body.theme-dark .phone{border-color:#0A0D14;box-shadow:0 24px 70px rgba(0,0,0,.6)}
 body.theme-dark .quick-amt span{background:#23345C;color:#9DB8F5}
+/* PWA 独立模式：全屏铺满，去掉桌面手机外壳与假状态栏 */
+body.app-mode{padding:0;background:var(--bg);display:block}
+body.app-mode .stage{width:100%;height:100vh;height:100dvh;max-height:none}
+body.app-mode .phone{width:100%;height:100%;border:none;border-radius:0;box-shadow:none}
+body.app-mode .statusbar{display:none}
+body.app-mode .screens{top:env(safe-area-inset-top,0px);bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+body.app-mode .tabbar{height:calc(66px + env(safe-area-inset-bottom,0px));padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+body.app-mode .fab{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+body.app-mode .toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 </style>
 </head>
 <body>
@@ -304,21 +322,62 @@ function downloadText(name,text,mime){
     return true;
   }catch(e){return false}
 }
-function exportCSV(){
+function buildCSV(){
   const head=['日期','类型','分类','二级分类','账户','备注','金额'];
   const rows=S.txns.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(t=>[t.date,t.type==='income'?'收入':'支出',t.category,t.sub||'',t.account,(t.note||'').replace(/"/g,'""'),(t.type==='income'?'':'-')+Number(t.amount).toFixed(2)]);
-  const csv='\uFEFF'+[head,...rows].map(r=>r.map(c=>`"${c}"`).join(',')).join('\n');
-  toast(downloadText('轻记账单_'+todayStr()+'.csv',csv,'text/csv;charset=utf-8')?'已导出 CSV':'导出失败');
+  return '\uFEFF'+[head,...rows].map(r=>r.map(c=>`"${c}"`).join(',')).join('\n');
 }
-function exportJSON(){
+function buildJSON(){
   const payload={exportedAt:new Date().toISOString(),version:1,data:S};
-  toast(downloadText('轻记备份_'+todayStr()+'.json',JSON.stringify(payload,null,2),'application/json;charset=utf-8')?'已导出 JSON 备份':'导出失败');
+  return JSON.stringify(payload,null,2);
+}
+function copyText(text){
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>toast('已复制，可粘贴到微信/备忘录'),()=>fallbackCopy(text));return}
+  }catch(e){}
+  fallbackCopy(text);
+}
+function fallbackCopy(text){
+  try{
+    const ta=document.createElement('textarea');ta.value=text;
+    ta.style.position='fixed';ta.style.left='-9999px';document.body.appendChild(ta);ta.select();
+    const ok=document.execCommand('copy');document.body.removeChild(ta);
+    toast(ok?'已复制，可粘贴到微信/备忘录':'复制失败，请手动全选下方文本');
+  }catch(e){toast('复制失败，请手动全选下方文本')}
+}
+function shareExport(){
+  const text=window._expText,name=window._expName,mime=window._expMime;
+  try{
+    if(navigator.share&&window.File){
+      const file=new File([text],name,{type:mime});
+      if(navigator.canShare&&!navigator.canShare({files:[file]})){toast('当前不支持文件分享，请用复制或下载');return}
+      navigator.share({files:[file],title:name}).then(()=>toast('已调起系统分享')).catch(e=>{if(e&&e.name!=='AbortError')toast('分享失败，请用复制或下载')});
+      return;
+    }
+    toast('当前浏览器不支持系统分享，请用复制或下载');
+  }catch(e){toast('分享失败，请用复制或下载')}
+}
+function openExportSheet(kind){
+  const isCSV=kind==='csv';
+  const text=isCSV?buildCSV():buildJSON();
+  const name=(isCSV?'轻记账单_':'轻记备份_')+todayStr()+(isCSV?'.csv':'.json');
+  window._expText=text;window._expName=name;window._expMime=isCSV?'text/csv;charset=utf-8':'application/json;charset=utf-8';
+  const canShare=!!(navigator.share&&window.File);
+  $('sheet').innerHTML=`<div class="sheet-head"><b>导出${isCSV?'账单 CSV':'备份 JSON'}</b><span class="icon-btn" onclick="openExport()">${icon('x',16)}</span></div><div class="sheet-body">
+    <div class="tip" style="margin:0 0 12px">文件名：${name} · 共 ${S.txns.length} 笔账单。选一种方式保存：</div>
+    ${canShare?`<button class="btn-primary" style="margin-top:4px" onclick="shareExport()">系统分享（发到微信 / 文件 App）</button>`:''}
+    <button class="${canShare?'btn-ghost':'btn-primary'}" style="width:100%;margin-top:10px" onclick="copyText(window._expText)">复制全文（粘贴到微信 / 备忘录）</button>
+    <button class="btn-ghost" style="width:100%;margin-top:10px" onclick="toast(downloadText(window._expName,window._expText,window._expMime)?'已触发下载，请到下载目录查看':'下载失败，请用复制')">下载文件（电脑 / 支持下载的浏览器）</button>
+    <div class="field-label" style="margin-top:14px">内容预览（可手动全选复制）</div>
+    <textarea id="expPreview" readonly style="width:100%;height:150px;border:1px solid var(--border);border-radius:11px;padding:10px;font:11px monospace;color:var(--text);background:#fff;resize:vertical">${text.replace(/</g,'&lt;')}</textarea>
+  </div>`;
+  $('mask').classList.add('show');requestAnimationFrame(()=>$('sheet').classList.add('open'));
 }
 function openExport(){
   $('sheet').innerHTML=`<div class="sheet-head"><b>数据导出 / 备份</b><span class="icon-btn" onclick="closeSheet()">${icon('x',16)}</span></div><div class="sheet-body">
     <div class="tip" style="margin:0 0 12px">导出全部数据，防止丢失或迁移到其他设备。</div>
-    <button class="btn-primary" style="margin-top:8px" onclick="exportCSV()">导出账单 CSV（可用 Excel 打开）</button>
-    <button class="btn-ghost" style="width:100%;margin-top:10px" onclick="exportJSON()">导出完整备份 JSON（含账户/预算/借出）</button>
+    <button class="btn-primary" style="margin-top:8px" onclick="openExportSheet('csv')">导出账单 CSV（可用 Excel 打开）</button>
+    <button class="btn-ghost" style="width:100%;margin-top:10px" onclick="openExportSheet('json')">导出完整备份 JSON（含账户/预算/借出）</button>
     <button class="btn-ghost" style="width:100%;margin-top:10px" onclick="$('importFile').click()">从 JSON 备份恢复</button>
     <input id="importFile" type="file" accept="application/json,.json" style="display:none" onchange="importJSON(event)">
     <div class="tip">CSV 适合查看分析；JSON 适合完整备份与恢复。恢复会覆盖当前全部数据。</div>
@@ -414,6 +473,11 @@ function normalize(){
 }
 normalize();
 try{applyTheme()}catch(e){}
+try{
+  var isStandalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  if(isStandalone)document.body.classList.add('app-mode');
+  if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(function(){})}
+}catch(e){}
 
 let tab='home',search='',filterCat='',filterMin='',filterMax='';
 const $=id=>document.getElementById(id);
@@ -440,7 +504,13 @@ function renderTabs(){
   $('signal').innerHTML='<svg width="17" height="12" viewBox="0 0 18 12"><path d="M1 11h2V8H1zM5 11h2V6H5zM9 11h2V3H9zM13 11h2V1h-2z" fill="currentColor"/></svg>';
   $('battery').innerHTML='<svg width="24" height="12" viewBox="0 0 26 12"><rect x="1" y="1" width="21" height="10" rx="3" fill="none" stroke="currentColor"/><rect x="3" y="3" width="15" height="6" rx="1" fill="currentColor"/><path d="M24 4v4h1V4z" fill="currentColor"/></svg>';
 }
-function go(k){tab=k;document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$('screen-'+k).classList.add('active');renderTabs();$('screens').scrollTop=0;renderAll()}
+function go(k){
+  const list=document.querySelectorAll('.screen');
+  for(let i=0;i<list.length;i++)list[i].classList.remove('active');
+  let target=$('screen-'+k);
+  if(!target){target=$('screen-home');k='home';if(!target)return}
+  tab=k;target.classList.add('active');renderTabs();$('screens').scrollTop=0;renderAll();
+}
 
 function renderHome(){
   const out=sum('expense'),inc=sum('income');
