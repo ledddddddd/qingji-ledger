@@ -29,10 +29,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Micr
 .summary-card{background:linear-gradient(135deg,#3B6FE0,#5B8DEF);color:#fff;border:none;position:relative;overflow:hidden}
 .summary-card::after{content:"";position:absolute;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.08);right:-50px;top:-60px}
 .sum-label{font-size:12px;opacity:.85;margin-bottom:4px}
-.sum-big{font-size:32px;font-weight:700;letter-spacing:-1px;line-height:1.1}
-.sum-row{display:flex;gap:26px;margin-top:16px;position:relative;z-index:1}
-.sum-row div span{display:block;font-size:11px;opacity:.8;margin-bottom:2px}
-.sum-row div strong{font-size:15px;font-weight:600}
+.sum-big{font-size:32px;font-weight:700;letter-spacing:-1px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sum-row{display:flex;gap:16px;margin-top:16px;position:relative;z-index:1}
+.sum-row div{flex:1;min-width:0}
+.sum-row div span{display:block;font-size:11px;opacity:.8;margin-bottom:2px;white-space:nowrap}
+.sum-row div strong{font-size:15px;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .budget-line{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:8px}
 .budget-line .pct{color:var(--text-2);font-weight:600}
 .bar-track{height:8px;background:#EEF0F5;border-radius:8px;overflow:hidden}
@@ -58,10 +59,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Micr
 .search-box{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:9px 12px;color:var(--text-3);margin-bottom:10px}
 .search-box input{border:none;outline:none;flex:1;font-size:13px;color:var(--text);background:transparent}
 .tri{display:flex;justify-content:space-between;text-align:center}
-.tri div{flex:1;position:relative}
+.tri div{flex:1;min-width:0;position:relative;padding:0 4px}
 .tri div+div::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:1px;background:var(--border)}
 .tri span{font-size:11px;color:var(--text-2);display:block;margin-bottom:4px}
-.tri strong{font-size:17px;font-weight:700}
+.tri strong{font-size:17px;font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chart-legend{display:flex;flex-direction:column;gap:9px;flex:1}
 .legend-row{display:flex;align-items:center;gap:8px;font-size:12px}
 .legend-dot{width:9px;height:9px;border-radius:3px;flex:0 0 auto}
@@ -75,20 +76,21 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Micr
 .bar-col small{font-size:9px;color:var(--text-3);white-space:nowrap}
 .net-card{background:linear-gradient(135deg,#243B6B,#3B6FE0);color:#fff;border:none}
 .net-label{font-size:12px;opacity:.8}
-.net-big{font-size:34px;font-weight:700;margin:6px 0 18px;letter-spacing:-1px}
-.net-row{display:flex;gap:24px}
-.net-row span{font-size:11px;opacity:.75;display:block;margin-bottom:3px}
-.net-row strong{font-size:15px}
-.net-row small{display:block;font-size:10px;opacity:.72;margin-top:4px;line-height:1.4}
+.net-big{font-size:34px;font-weight:700;margin:6px 0 18px;letter-spacing:-1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.net-row{display:flex;gap:16px}
+.net-row div{flex:1;min-width:0}
+.net-row span{font-size:11px;opacity:.75;display:block;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.net-row strong{font-size:15px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.net-row small{display:block;font-size:10px;opacity:.72;margin-top:4px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .acct-tag{font-size:10px;padding:1px 6px;border-radius:8px;margin-left:6px;background:#EAF1FF;color:#2C56BC}
 .acct-tag.fixed{background:#FDF3E0;color:#B97606}
-.acct{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--border)}
+.acct{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;padding:12px 2px;border-bottom:1px solid var(--border)}
 .acct:last-child{border-bottom:none}
 .acct-ic{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
-.acct-main{flex:1}
-.acct-main b{font-size:14px;font-weight:600;display:block}
-.acct-main small{font-size:11px;color:var(--text-3)}
-.acct-bal{font-size:15px;font-weight:700}
+.acct-main{flex:1;min-width:0}
+.acct-main b{font-size:14px;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acct-bal{font-size:15px;font-weight:700;white-space:nowrap;flex:0 0 auto}
+.acct-sub{flex:0 0 100%;padding-left:50px;font-size:11px;color:var(--text-3);line-height:1.5;word-break:break-all}
 .acct-bal.neg{color:var(--expense)}
 .list-row{display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--border);cursor:pointer}
 .list-row:last-child{border-bottom:none}
@@ -267,6 +269,11 @@ const ACC_ICON={cash:'cash',bank:'card',wechat:'phone',alipay:'phone',credit:'ca
 const KEY='qingji_prototype_v1';
 
 function fmt(n){return '¥'+Number(n).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function amtSize(v,base,min){
+  const len=String(fmt(v)).length;
+  const s=Math.max(min,base-Math.max(0,len-9)*1.4);
+  return Math.round(s*10)/10;
+}
 function todayStr(){const d=new Date();return `${ym(d)}-${String(d.getDate()).padStart(2,'0')}`}
 function daysUntil(dateStr){
   if(!dateStr)return null;
@@ -571,7 +578,7 @@ function renderYear(){
   const activeM=Object.values(yearly).filter(v=>v.out||v.in).length;
   $('screen-year').innerHTML=`
   <div class="page-head"><div class="page-title">年度</div><div class="month-pick month-nav"><select class="ms-sel" onchange="setYear(this.value)">${yearOptsFor(y)}</select></div></div>
-  <div class="card summary-card"><div class="sum-label">${y} 年总消费</div><div class="sum-big">${fmt(yOut)}</div><div class="sum-row"><div><span>全年收入</span><strong>${fmt(yIn)}</strong></div><div><span>全年结余</span><strong>${fmt(yIn-yOut)}</strong></div><div><span>月均支出</span><strong>${fmt(yOut/12)}</strong></div></div></div>
+  <div class="card summary-card"><div class="sum-label">${y} 年总消费</div><div class="sum-big" style="font-size:${amtSize(yOut,32,20)}px">${fmt(yOut)}</div><div class="sum-row"><div><span>全年收入</span><strong style="font-size:${amtSize(yIn,15,11)}px">${fmt(yIn)}</strong></div><div><span>全年结余</span><strong style="font-size:${amtSize(yIn-yOut,15,11)}px">${fmt(yIn-yOut)}</strong></div><div><span>月均支出</span><strong style="font-size:${amtSize(yOut/12,15,11)}px">${fmt(yOut/12)}</strong></div></div></div>
   <div class="card"><div class="section-title" style="margin:0 0 10px">月度收支 <span class="more"><span style="color:var(--income)">■</span> 收入 <span style="color:var(--expense)">■</span> 支出</span></div><div class="bars" style="height:120px">${cols}</div><div class="tip">共 ${activeM} 个月有记录</div></div>
   <div class="card"><div class="section-title" style="margin:0 0 6px">各月明细</div>${rows}</div>`;
 }
@@ -587,7 +594,7 @@ function renderStats(){
   const legend=arr.map((d,i)=>`<div class="legend-row"><span class="legend-dot" style="background:${d.c.c}"></span><span class="lg-name">${d.n} <span style="color:var(--text-3);font-size:10px">${pcts[i]}%</span></span><span class="lg-val">${fmt(d.v)}</span></div>`).join('');
   $('screen-stats').innerHTML=`
   <div class="page-head"><div class="page-title">统计</div>${monthPicker()}</div>
-  <div class="card"><div class="tri"><div><span>支出</span><strong style="color:var(--expense)">${fmt(out)}</strong></div><div><span>收入</span><strong style="color:var(--income)">${fmt(inc)}</strong></div><div><span>结余</span><strong>${fmt(inc-out)}</strong></div></div></div>
+  <div class="card"><div class="tri"><div><span>支出</span><strong style="color:var(--expense);font-size:${amtSize(out,17,11)}px">${fmt(out)}</strong></div><div><span>收入</span><strong style="color:var(--income);font-size:${amtSize(inc,17,11)}px">${fmt(inc)}</strong></div><div><span>结余</span><strong style="font-size:${amtSize(inc-out,17,11)}px">${fmt(inc-out)}</strong></div></div></div>
   ${renderCalCard()}
   <div class="card"><div class="section-title" style="margin:0 0 10px">支出结构</div><div class="donut-wrap"><svg width="120" height="120" viewBox="0 0 120 120">${donut}<text x="60" y="56" text-anchor="middle" font-size="11" fill="#9CA3AF">总支出</text><text x="60" y="74" text-anchor="middle" font-size="14" font-weight="700" fill="#1A2233">${fmt(out).replace('¥','¥')}</text></svg><div class="chart-legend">${legend||'<span class="tip">暂无数据</span>'}</div></div></div>
   ${renderQueryCard()}
@@ -634,9 +641,9 @@ function renderAssets(){
   const net=totalAsset+loanOut-totalDebt-loanIn;
   $('screen-assets').innerHTML=`
   <div class="page-head"><div class="page-title">资产</div><div class="icon-btn" onclick="openSettingsMenu()">${icon('gear',18)}</div></div>
-  <div class="card net-card"><div class="net-label">净资产（含未结清借出/借入）</div><div class="net-big">${fmt(net)}</div><div class="net-row"><div><span>总资产 = ${fmt(totalAsset+loanOut)}</span><strong>账户 ${fmt(totalAsset)}</strong><small>＋ 借出 ${fmt(loanOut)}</small></div><div><span>总负债 = ${fmt(totalDebt+loanIn)}</span><strong>账户 ${fmt(totalDebt)}</strong><small>＋ 借入 ${fmt(loanIn)}</small></div></div></div>
+  <div class="card net-card"><div class="net-label">净资产（含未结清借出/借入）</div><div class="net-big" style="font-size:${amtSize(net,34,20)}px">${fmt(net)}</div><div class="net-row"><div><span>总资产 = ${fmt(totalAsset+loanOut)}</span><strong style="font-size:${amtSize(totalAsset,15,11)}px">账户 ${fmt(totalAsset)}</strong><small>＋ 借出 ${fmt(loanOut)}</small></div><div><span>总负债 = ${fmt(totalDebt+loanIn)}</span><strong style="font-size:${amtSize(totalDebt,15,11)}px">账户 ${fmt(totalDebt)}</strong><small>＋ 借入 ${fmt(loanIn)}</small></div></div></div>
   <div class="card"><div class="section-title" style="margin:0 0 6px">我的账户 <span class="more" onclick="openAcct()">＋ 新增</span></div>
-    ${S.accounts.map((a,idx)=>`<div class="acct" onclick="openAcct('${a.id}')"><div class="acct-ic" style="background:${a.balance<0?'#FDECEC':'#EAF1FF'}">${icon(ACC_ICON[a.type]||'card',19,a.balance<0?'#EB5757':'#3B6FE0')}</div><div class="acct-main"><b>${a.name}${a.type==='bank'?`<span class="acct-tag ${a.deposit==='fixed'?'fixed':''}">${a.deposit==='fixed'?'定期':'活期'}</span>`:''}</b><small>${{cash:'现金',bank:'储蓄卡',wechat:'微信',alipay:'支付宝',credit:'信用卡'}[a.type]}${a.deposit==='fixed'&&a.type==='bank'?` · ${a.years||'?'}年 · 存入${a.startDate} · 到期${a.endDate||'—'}${dueInfo(a)&&dueInfo(a).text?` · <span style="color:${dueInfo(a).level==='over'?'var(--expense)':'var(--warning)'}">${dueInfo(a).text}</span>`:''}`:''}</small></div><div class="acct-bal ${a.balance<0?'neg':''}">${fmt(a.balance)}</div><span class="acct-edit" onclick="event.stopPropagation();moveAcct('${a.id}',-1)" style="opacity:${idx===0 ? .3 : 1}">${icon('chevL',13)}</span><span class="acct-edit" onclick="event.stopPropagation();moveAcct('${a.id}',1)" style="opacity:${idx===S.accounts.length-1 ? .3 : 1}">${icon('chevR',13)}</span><span class="acct-edit">${icon('edit',15)}</span></div>`).join('')}
+    ${S.accounts.map((a,idx)=>`<div class="acct" onclick="openAcct('${a.id}')"><div class="acct-ic" style="background:${a.balance<0?'#FDECEC':'#EAF1FF'}">${icon(ACC_ICON[a.type]||'card',19,a.balance<0?'#EB5757':'#3B6FE0')}</div><div class="acct-main"><b>${a.name}${a.type==='bank'?`<span class="acct-tag ${a.deposit==='fixed'?'fixed':''}">${a.deposit==='fixed'?'定期':'活期'}</span>`:''}</b></div><div class="acct-bal ${a.balance<0?'neg':''}" style="font-size:${amtSize(a.balance,15,11)}px">${fmt(a.balance)}</div><span class="acct-edit" onclick="event.stopPropagation();moveAcct('${a.id}',-1)" style="opacity:${idx===0 ? .3 : 1}">${icon('chevL',13)}</span><span class="acct-edit" onclick="event.stopPropagation();moveAcct('${a.id}',1)" style="opacity:${idx===S.accounts.length-1 ? .3 : 1}">${icon('chevR',13)}</span><span class="acct-edit">${icon('edit',15)}</span><div class="acct-sub">${{cash:'现金',bank:'储蓄卡',wechat:'微信',alipay:'支付宝',credit:'信用卡'}[a.type]}${a.deposit==='fixed'&&a.type==='bank'?` · ${a.years||'?'}年 · 存入${a.startDate} · 到期${a.endDate||'—'}${dueInfo(a)&&dueInfo(a).text?` · <span style="color:${dueInfo(a).level==='over'?'var(--expense)':'var(--warning)'}">${dueInfo(a).text}</span>`:''}`:''}</div></div>`).join('')}
     <div class="tip">点账户编辑；用 ‹ › 调整账户顺序</div>
     <button class="btn-primary" style="margin-top:12px" onclick="openTransfer()">${icon('transfer',16,'#fff')}　账户间转账</button>
   </div>
