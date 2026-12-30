@@ -35,13 +35,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Micr
 .month-pick{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--border);border-radius:20px;padding:6px 10px;font-size:13px;font-weight:600;color:var(--text-2)}
 .icon-btn{width:34px;height:34px;border-radius:50%;background:#fff;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text-2);cursor:pointer}
 .card{background:var(--card);border-radius:18px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
-.summary-card{background:linear-gradient(135deg,#3B6FE0,#5B8DEF);color:#fff;border:none;position:relative;overflow:hidden}
-.summary-card::after{content:"";position:absolute;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.08);right:-50px;top:-60px}
-.sum-label{font-size:12px;opacity:.85;margin-bottom:4px}
-.sum-big{font-size:32px;font-weight:700;letter-spacing:-1px;line-height:1.1;white-space:nowrap}
+.summary-card{background:var(--card);color:var(--text);border:none;position:relative;overflow:hidden}
+.sum-label{font-size:12px;color:var(--text-2);margin-bottom:4px}
+.sum-big{font-size:32px;font-weight:700;letter-spacing:-1px;line-height:1.1;white-space:nowrap;color:var(--expense)}
 .sum-row{display:flex;gap:12px;margin-top:16px;position:relative;z-index:1}
 .sum-row div{flex:1;min-width:0}
-.sum-row div span{display:block;font-size:11px;opacity:.8;margin-bottom:2px;white-space:nowrap}
+.sum-row div span{display:block;font-size:11px;color:var(--text-2);margin-bottom:2px;white-space:nowrap}
 .sum-row div strong{font-size:15px;font-weight:600;display:block;white-space:nowrap}
 .budget-line{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:8px}
 .budget-line .pct{color:var(--text-2);font-weight:600}
@@ -64,7 +63,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Micr
 .txn-main b{font-size:14px;font-weight:600;display:block}
 .txn-main small{font-size:11px;color:var(--text-3);display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .txn-amt{font-size:15px;font-weight:700;white-space:nowrap}
-.txn-amt.out{color:var(--text)} .txn-amt.in{color:var(--income)}
+.txn-amt.out{color:var(--expense)} .txn-amt.in{color:var(--income)}
 .search-box{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:9px 12px;color:var(--text-3);margin-bottom:10px}
 .search-box input{border:none;outline:none;flex:1;font-size:13px;color:var(--text);background:transparent}
 .tri{display:flex;justify-content:space-between;text-align:center}
@@ -85,14 +84,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Micr
 .bar-pair{display:flex;gap:2px;align-items:flex-end;height:100px;width:100%;justify-content:center}
 .bar{flex:1;max-width:9px;border-radius:4px 4px 0 0;min-height:3px}
 .bar-col small{font-size:9px;color:var(--text-3);white-space:nowrap}
-.net-card{background:linear-gradient(135deg,#243B6B,#3B6FE0);color:#fff;border:none}
-.net-label{font-size:12px;opacity:.8}
+.net-card{background:var(--card);color:var(--text);border:none}
+.net-label{font-size:12px;color:var(--text-2)}
 .net-big{font-size:34px;font-weight:700;margin:6px 0 18px;letter-spacing:-1px;white-space:nowrap}
 .net-row{display:flex;gap:12px}
 .net-row div{flex:1;min-width:0}
-.net-row span{font-size:11px;opacity:.75;display:block;margin-bottom:3px;white-space:nowrap}
+.net-row span{font-size:11px;color:var(--text-2);display:block;margin-bottom:3px;white-space:nowrap}
 .net-row strong{font-size:15px;display:block;white-space:nowrap}
-.net-row small{display:block;font-size:10px;opacity:.72;margin-top:4px;line-height:1.4;white-space:nowrap}
+.net-row small{display:block;font-size:10px;color:var(--text-3);margin-top:4px;line-height:1.4;white-space:nowrap}
 .acct-tag{font-size:10px;padding:1px 6px;border-radius:8px;margin-left:6px;background:#EAF1FF;color:#2C56BC}
 .acct-tag.fixed{background:#FDF3E0;color:#B97606}
 .acct{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;padding:12px 2px;border-bottom:1px solid var(--border)}
@@ -189,7 +188,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Micr
 .query-res .qr-row:last-child{border-bottom:none}
 .query-res .qr-row .l{flex:1;min-width:0}
 .query-res .qr-row .l small{display:block;color:var(--text-3);font-size:10px}
-.query-res .qr-row .v{font-weight:700;white-space:nowrap}
+.query-res .qr-row .v{font-weight:700;white-space:nowrap;color:var(--expense)}
 .log-row{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid var(--border);font-size:12px}
 .log-row:last-child{border-bottom:none}
 .log-row .ld{color:var(--text-3);min-width:44px}
@@ -556,7 +555,7 @@ function renderHome(){
   <div class="card summary-card">
     <div class="sum-label">本月支出</div>
     <div class="sum-big">${fmt(out)}</div>
-    <div class="sum-row"><div><span>收入</span><strong>${fmt(inc)}</strong></div><div><span>结余</span><strong>${fmt(inc-out)}</strong></div></div>
+    <div class="sum-row"><div><span>收入</span><strong style="color:var(--income)">${fmt(inc)}</strong></div><div><span>结余</span><strong style="color:${inc-out>=0?'var(--text)':'var(--expense)'}">${fmt(inc-out)}</strong></div></div>
   </div>
   <div class="card" style="background:var(--primary-soft);box-shadow:none;border:1px solid var(--border)"><div style="font-size:12px;color:var(--text-2);line-height:1.6">${summary}</div></div>
   <div class="card">
@@ -678,7 +677,7 @@ function renderYear(){
   const activeM=Object.values(yearly).filter(v=>v.out||v.in).length;
   $('screen-year').innerHTML=`
   <div class="page-head"><div class="page-title">年度</div><div class="month-pick month-nav"><select class="ms-sel" onchange="setYear(this.value)">${yearOptsFor(y)}</select></div></div>
-  <div class="card summary-card"><div class="sum-label">${y} 年总消费</div><div class="sum-big" style="font-size:${amtSize(yOut,32,14,296)}px">${fmt(yOut)}</div><div class="sum-row"><div><span>全年收入</span><strong style="font-size:${amtSize(yIn,15,8,94)}px">${fmt(yIn)}</strong></div><div><span>全年结余</span><strong style="font-size:${amtSize(yIn-yOut,15,8,94)}px">${fmt(yIn-yOut)}</strong></div><div><span>月均支出</span><strong style="font-size:${amtSize(yOut/12,15,8,94)}px">${fmt(yOut/12)}</strong></div></div></div>
+  <div class="card summary-card"><div class="sum-label">${y} 年总消费</div><div class="sum-big" style="font-size:${amtSize(yOut,32,14,296)}px">${fmt(yOut)}</div><div class="sum-row"><div><span>全年收入</span><strong style="color:var(--income);font-size:${amtSize(yIn,15,8,94)}px">${fmt(yIn)}</strong></div><div><span>全年结余</span><strong style="color:${yIn-yOut>=0?'var(--text)':'var(--expense)'};font-size:${amtSize(yIn-yOut,15,8,94)}px">${fmt(yIn-yOut)}</strong></div><div><span>月均支出</span><strong style="color:var(--expense);font-size:${amtSize(yOut/12,15,8,94)}px">${fmt(yOut/12)}</strong></div></div></div>
   <div class="card"><div class="section-title" style="margin:0 0 10px">月度收支 <span class="more"><span style="color:var(--income)">■</span> 收入 <span style="color:var(--expense)">■</span> 支出</span></div><div class="bars" style="height:120px">${cols}</div><div class="tip">共 ${activeM} 个月有记录</div></div>
   <div class="card"><div class="section-title" style="margin:0 0 6px">各月明细</div>${rows}</div>`;
 }
@@ -691,12 +690,12 @@ function renderStats(){
   const r=48,circ=2*Math.PI*r;let acc=0;
   const donut=arr.map(d=>{const len=d.v/total*circ;const off=-acc;acc+=len;return `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${d.c.c}" stroke-width="17" stroke-dasharray="${len} ${circ-len}" stroke-dashoffset="${off}" transform="rotate(-90 60 60)"/>`}).join('');
   const pcts=pctAllocate(arr,total);
-  const legend=arr.map((d,i)=>`<div class="legend-row"><span class="legend-dot" style="background:${d.c.c}"></span><span class="lg-name">${d.n} <span style="color:var(--text-3);font-size:10px">${pcts[i]}%</span></span><span class="lg-val">${fmt(d.v)}</span></div>`).join('');
+  const legend=arr.map((d,i)=>`<div class="legend-row"><span class="legend-dot" style="background:${d.c.c}"></span><span class="lg-name">${d.n} <span style="color:var(--text-3);font-size:10px">${pcts[i]}%</span></span><span class="lg-val" style="color:var(--expense)">${fmt(d.v)}</span></div>`).join('');
   $('screen-stats').innerHTML=`
   <div class="page-head"><div class="page-title">统计</div>${monthPicker()}</div>
   <div class="card"><div class="tri"><div><span>支出</span><strong style="color:var(--expense);font-size:${amtSize(out,17,8,96)}px">${fmt(out)}</strong></div><div><span>收入</span><strong style="color:var(--income);font-size:${amtSize(inc,17,8,96)}px">${fmt(inc)}</strong></div><div><span>结余</span><strong style="font-size:${amtSize(inc-out,17,8,96)}px">${fmt(inc-out)}</strong></div></div></div>
   ${renderCalCard()}
-  <div class="card"><div class="section-title" style="margin:0 0 10px">支出结构</div><div class="donut-wrap"><svg width="120" height="120" viewBox="0 0 120 120">${donut}<text x="60" y="56" text-anchor="middle" font-size="11" fill="#9CA3AF">总支出</text><text x="60" y="74" text-anchor="middle" font-size="${amtSize(out,14,8,86)}" font-weight="700" fill="#1A2233">${fmt(out)}</text></svg><div class="chart-legend">${legend||'<span class="tip">暂无数据</span>'}</div></div></div>
+  <div class="card"><div class="section-title" style="margin:0 0 10px">支出结构</div><div class="donut-wrap"><svg width="120" height="120" viewBox="0 0 120 120">${donut}<text x="60" y="56" text-anchor="middle" font-size="11" fill="#9CA3AF">总支出</text><text x="60" y="74" text-anchor="middle" font-size="${amtSize(out,14,8,86)}" font-weight="700" fill="#E8615B">${fmt(out)}</text></svg><div class="chart-legend">${legend||'<span class="tip">暂无数据</span>'}</div></div></div>
   ${renderQueryCard()}
   <div id="queryResult"></div>
   <div class="card" onclick="go('year')" style="cursor:pointer"><div class="section-title" style="margin:0">年度账单 <span class="more">查看 ${Number(S.viewMonth.slice(0,4))} 年报 ›</span></div><div class="tip">全年支出、收入、12 月分布与逐月明细 →</div></div>`;
@@ -741,7 +740,7 @@ function renderAssets(){
   const net=totalAsset+loanOut-totalDebt-loanIn;
   $('screen-assets').innerHTML=`
   <div class="page-head"><div class="page-title">资产</div><div class="icon-btn" onclick="go('settings')">${icon('gear',18)}</div></div>
-  <div class="card net-card"><div class="net-label">净资产（含未结清借出/借入）</div><div class="net-big" style="font-size:${amtSize(net,34,14,296)}px">${fmt(net)}</div><div class="net-row"><div><span>总资产 = ${fmt(totalAsset+loanOut)}</span><strong style="font-size:${amtSize(totalAsset,14,8,112)}px">账户 ${fmt(totalAsset)}</strong><small>＋ 借出 ${fmt(loanOut)}</small></div><div><span>总负债 = ${fmt(totalDebt+loanIn)}</span><strong style="font-size:${amtSize(totalDebt,14,8,112)}px">账户 ${fmt(totalDebt)}</strong><small>＋ 借入 ${fmt(loanIn)}</small></div></div></div>
+  <div class="card net-card"><div class="net-label">净资产（含未结清借出/借入）</div><div class="net-big" style="color:${net<0?'var(--expense)':'var(--text)'};font-size:${amtSize(net,34,14,296)}px">${fmt(net)}</div><div class="net-row"><div><span>总资产 = ${fmt(totalAsset+loanOut)}</span><strong style="color:var(--income);font-size:${amtSize(totalAsset,14,8,112)}px">账户 ${fmt(totalAsset)}</strong><small style="color:var(--income)">＋ 借出 ${fmt(loanOut)}</small></div><div><span>总负债 = ${fmt(totalDebt+loanIn)}</span><strong style="color:var(--expense);font-size:${amtSize(totalDebt,14,8,112)}px">账户 ${fmt(totalDebt)}</strong><small style="color:var(--expense)">＋ 借入 ${fmt(loanIn)}</small></div></div></div>
   <div class="card"><div class="section-title" style="margin:0 0 6px">我的账户 <span class="more" onclick="openAcct()">＋ 新增</span></div>
     ${S.accounts.map((a,idx)=>`<div class="acct" onclick="openAcct('${a.id}')"><div class="acct-ic" style="background:${a.balance<0?'#FDECEC':'#EAF1FF'}">${icon(ACC_ICON[a.type]||'card',19,a.balance<0?'#EB5757':'#3B6FE0')}</div><div class="acct-main"><b>${a.name}${a.type==='bank'?`<span class="acct-tag ${a.deposit==='fixed'?'fixed':''}">${a.deposit==='fixed'?'定期':'活期'}</span>`:''}</b></div><span class="acct-edit" onclick="event.stopPropagation();moveAcct('${a.id}',-1)" style="opacity:${idx===0 ? .3 : 1}">${icon('chevL',13)}</span><span class="acct-edit" onclick="event.stopPropagation();moveAcct('${a.id}',1)" style="opacity:${idx===S.accounts.length-1 ? .3 : 1}">${icon('chevR',13)}</span><span class="acct-edit">${icon('edit',15)}</span><div class="acct-sub"><span class="as-bal ${a.balance<0?'neg':''}" style="font-size:${amtSize(a.balance,16,11,260)}px">${fmt(a.balance)}</span><span class="as-info">${{cash:'现金',bank:'储蓄卡',wechat:'微信',alipay:'支付宝',credit:'信用卡'}[a.type]}</span></div>${a.deposit==='fixed'&&a.type==='bank'?`<div class="acct-fixed">${a.years||'?'}年 · 存入 ${a.startDate} · 到期 ${a.endDate||'—'}</div>${dueInfo(a)&&dueInfo(a).text?`<div class="acct-fixed" style="margin-top:0;color:${dueInfo(a).level==='over'?'var(--expense)':'var(--warning)'}">${dueInfo(a).text}</div>`:''}`:''}</div>`).join('')}
     <div class="tip">点账户编辑；用 ‹ › 调整账户顺序</div>
@@ -856,8 +855,8 @@ function renderDelDay(){
   const inc=list.filter(t=>t.type==='income').reduce((a,b)=>a+Number(b.amount),0);
   const label=delRangeLabel();
   if(!list.length){box.innerHTML=`<div class="tip">${label} 没有账单</div>`;return}
-  const detail=list.slice(0,8).map(t=>`<div style="font-size:11px;color:var(--text-2);padding:3px 0">${t.date.slice(5)} ${t.category} · ${t.note||t.sub} · ${t.type==='income'?'+':'-'}${fmt(t.amount)}</div>`).join('')+(list.length>8?`<div class="tip">仅显示前 8 笔，共 ${list.length} 笔</div>`:'');
-  box.innerHTML=`<div class="card" style="padding:12px;margin-bottom:10px;box-shadow:none"><div style="font-size:12px;font-weight:600;margin-bottom:6px">${label} · 共 ${list.length} 笔</div><div style="font-size:11px;color:var(--text-2);margin-bottom:6px">支出 ${fmt(out)} · 收入 ${fmt(inc)}</div>${detail}</div>
+  const detail=list.slice(0,8).map(t=>`<div style="font-size:11px;color:var(--text-2);padding:3px 0">${t.date.slice(5)} ${t.category} · ${t.note||t.sub} · <span style="color:${t.type==='income'?'var(--income)':'var(--expense)'}">${t.type==='income'?'+':'-'}${fmt(t.amount)}</span></div>`).join('')+(list.length>8?`<div class="tip">仅显示前 8 笔，共 ${list.length} 笔</div>`:'');
+  box.innerHTML=`<div class="card" style="padding:12px;margin-bottom:10px;box-shadow:none"><div style="font-size:12px;font-weight:600;margin-bottom:6px">${label} · 共 ${list.length} 笔</div><div style="font-size:11px;color:var(--text-2);margin-bottom:6px">支出 <span style="color:var(--expense)">${fmt(out)}</span> · 收入 <span style="color:var(--income)">${fmt(inc)}</span></div>${detail}</div>
     ${window._delConfirm?`<div style="display:flex;gap:8px"><button class="btn-ghost" style="flex:1;color:var(--expense)" onclick="delDayTxns('${v}')">确认删除全部 ${list.length} 笔</button><button class="btn-ghost" style="flex:1" onclick="window._delConfirm=false;renderDelDay()">取消</button></div>`
       :`<button class="btn-ghost" style="width:100%;color:var(--expense)" onclick="window._delConfirm=true;renderDelDay()">删除${label}全部账单</button>`}
     <div class="tip">删除会同步回滚对应账户余额，删除后可点「撤销」恢复。</div>`;
