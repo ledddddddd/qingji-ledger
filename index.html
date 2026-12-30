@@ -101,10 +101,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Micr
 .acct-main{flex:1;min-width:0}
 .acct-main b{font-size:14px;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .acct-bal{font-size:15px;font-weight:700;white-space:nowrap;flex:0 0 auto}
-.acct-sub{flex:0 0 100%;padding-left:50px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.acct-sub{flex:0 0 100%;padding-left:50px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .acct-sub .as-bal{font-size:16px;font-weight:700;white-space:nowrap}
 .acct-sub .as-bal.neg{color:var(--expense)}
-.acct-sub .as-info{font-size:11px;color:var(--text-3);line-height:1.5;word-break:break-all;flex:1;min-width:0}
+.acct-sub .as-info{font-size:11px;color:var(--text-3);line-height:1.5;word-break:break-all}
+.acct-fixed{flex:0 0 100%;padding-left:50px;font-size:11px;color:var(--text-3);line-height:1.5;margin-top:-4px;word-break:break-all}
 .set-row{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--border);cursor:pointer}
 .set-row:last-child{border-bottom:none}
 .set-ic{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
@@ -502,6 +503,7 @@ try{
 }catch(e){}
 
 let tab='home',search='',filterCat='',filterMin='',filterMax='';
+try{const saved=localStorage.getItem('qingji_tab');if(['home','stats','year','assets','settings'].indexOf(saved)>=0)tab=saved}catch(e){}
 const $=id=>document.getElementById(id);
 
 function monthTxns(){return S.txns.filter(t=>t.date.startsWith(S.viewMonth))}
@@ -531,7 +533,8 @@ function go(k){
   for(let i=0;i<list.length;i++)list[i].classList.remove('active');
   let target=$('screen-'+k);
   if(!target){target=$('screen-home');k='home';if(!target)return}
-  tab=k;target.classList.add('active');renderTabs();$('screens').scrollTop=0;renderAll();
+  tab=k;try{localStorage.setItem('qingji_tab',k)}catch(e){}
+  target.classList.add('active');renderTabs();$('screens').scrollTop=0;renderAll();
 }
 
 function renderHome(){
@@ -740,7 +743,7 @@ function renderAssets(){
   <div class="page-head"><div class="page-title">资产</div><div class="icon-btn" onclick="go('settings')">${icon('gear',18)}</div></div>
   <div class="card net-card"><div class="net-label">净资产（含未结清借出/借入）</div><div class="net-big" style="font-size:${amtSize(net,34,14,296)}px">${fmt(net)}</div><div class="net-row"><div><span>总资产 = ${fmt(totalAsset+loanOut)}</span><strong style="font-size:${amtSize(totalAsset,14,8,112)}px">账户 ${fmt(totalAsset)}</strong><small>＋ 借出 ${fmt(loanOut)}</small></div><div><span>总负债 = ${fmt(totalDebt+loanIn)}</span><strong style="font-size:${amtSize(totalDebt,14,8,112)}px">账户 ${fmt(totalDebt)}</strong><small>＋ 借入 ${fmt(loanIn)}</small></div></div></div>
   <div class="card"><div class="section-title" style="margin:0 0 6px">我的账户 <span class="more" onclick="openAcct()">＋ 新增</span></div>
-    ${S.accounts.map((a,idx)=>`<div class="acct" onclick="openAcct('${a.id}')"><div class="acct-ic" style="background:${a.balance<0?'#FDECEC':'#EAF1FF'}">${icon(ACC_ICON[a.type]||'card',19,a.balance<0?'#EB5757':'#3B6FE0')}</div><div class="acct-main"><b>${a.name}${a.type==='bank'?`<span class="acct-tag ${a.deposit==='fixed'?'fixed':''}">${a.deposit==='fixed'?'定期':'活期'}</span>`:''}</b></div><span class="acct-edit" onclick="event.stopPropagation();moveAcct('${a.id}',-1)" style="opacity:${idx===0 ? .3 : 1}">${icon('chevL',13)}</span><span class="acct-edit" onclick="event.stopPropagation();moveAcct('${a.id}',1)" style="opacity:${idx===S.accounts.length-1 ? .3 : 1}">${icon('chevR',13)}</span><span class="acct-edit">${icon('edit',15)}</span><div class="acct-sub"><span class="as-bal ${a.balance<0?'neg':''}" style="font-size:${amtSize(a.balance,16,11,260)}px">${fmt(a.balance)}</span><span class="as-info">${{cash:'现金',bank:'储蓄卡',wechat:'微信',alipay:'支付宝',credit:'信用卡'}[a.type]}${a.deposit==='fixed'&&a.type==='bank'?` · ${a.years||'?'}年 · 存入${a.startDate} · 到期${a.endDate||'—'}${dueInfo(a)&&dueInfo(a).text?` · <span style="color:${dueInfo(a).level==='over'?'var(--expense)':'var(--warning)'}">${dueInfo(a).text}</span>`:''}`:''}</span></div></div>`).join('')}
+    ${S.accounts.map((a,idx)=>`<div class="acct" onclick="openAcct('${a.id}')"><div class="acct-ic" style="background:${a.balance<0?'#FDECEC':'#EAF1FF'}">${icon(ACC_ICON[a.type]||'card',19,a.balance<0?'#EB5757':'#3B6FE0')}</div><div class="acct-main"><b>${a.name}${a.type==='bank'?`<span class="acct-tag ${a.deposit==='fixed'?'fixed':''}">${a.deposit==='fixed'?'定期':'活期'}</span>`:''}</b></div><span class="acct-edit" onclick="event.stopPropagation();moveAcct('${a.id}',-1)" style="opacity:${idx===0 ? .3 : 1}">${icon('chevL',13)}</span><span class="acct-edit" onclick="event.stopPropagation();moveAcct('${a.id}',1)" style="opacity:${idx===S.accounts.length-1 ? .3 : 1}">${icon('chevR',13)}</span><span class="acct-edit">${icon('edit',15)}</span><div class="acct-sub"><span class="as-bal ${a.balance<0?'neg':''}" style="font-size:${amtSize(a.balance,16,11,260)}px">${fmt(a.balance)}</span><span class="as-info">${{cash:'现金',bank:'储蓄卡',wechat:'微信',alipay:'支付宝',credit:'信用卡'}[a.type]}</span></div>${a.deposit==='fixed'&&a.type==='bank'?`<div class="acct-fixed">存期 ${a.years||'?'}年 · 存入 ${a.startDate} · 到期 ${a.endDate||'—'}${dueInfo(a)&&dueInfo(a).text?` · <span style="color:${dueInfo(a).level==='over'?'var(--expense)':'var(--warning)'}">${dueInfo(a).text}</span>`:''}</div>`:''}</div>`).join('')}
     <div class="tip">点账户编辑；用 ‹ › 调整账户顺序</div>
     <button class="btn-primary" style="margin-top:12px" onclick="openTransfer()">${icon('transfer',16,'#fff')}　账户间转账</button>
   </div>
@@ -963,7 +966,8 @@ function accountOptions(type){
 function acctChange(){
   const a=S.accounts.find(x=>x.name===$('acct').value);
   const tip=$('acctTip');if(!tip)return;
-  tip.innerHTML=a&&a.type==='bank'&&a.deposit==='fixed'?'<span style="color:var(--expense)">定期账户不支持支出，请更换账户</span>':(window._sheetType==='expense'?'定期账户不支持支出，已从列表排除。':'');
+  const isExpense=window._sheetType==='expense';
+  tip.innerHTML=(isExpense&&a&&a.type==='bank'&&a.deposit==='fixed')?'<span style="color:var(--expense)">定期账户不支持支出，请更换账户</span>':(isExpense?'定期账户不支持支出，已从列表排除。':'');
 }
 function openSheet(type,preCat){
   let selCat=preCat||CAT[type][0].n,selSub=null;
@@ -1200,6 +1204,7 @@ function toast(m,canUndo){
 }
 $('mask').addEventListener('click',closeSheet);
 $('fab').addEventListener('click',()=>openSheet('expense'));
+(function(){const list=document.querySelectorAll('.screen');for(let i=0;i<list.length;i++)list[i].classList.remove('active');const el=$('screen-'+tab);if(el)el.classList.add('active')})();
 renderAll();
 </script>
 </body>
