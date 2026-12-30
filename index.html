@@ -105,6 +105,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Micr
 .acct-sub .as-bal{font-size:16px;font-weight:700;white-space:nowrap}
 .acct-sub .as-bal.neg{color:var(--expense)}
 .acct-sub .as-info{font-size:11px;color:var(--text-3);line-height:1.5;word-break:break-all;flex:1;min-width:0}
+.set-row{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--border);cursor:pointer}
+.set-row:last-child{border-bottom:none}
+.set-ic{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.set-main{flex:1;min-width:0}
+.set-main b{font-size:14px;font-weight:600;display:block}
+.set-main small{font-size:11px;color:var(--text-3);display:block;margin-top:2px}
+.set-arrow{color:var(--text-3);flex:0 0 auto}
 .acct-bal.neg{color:var(--expense)}
 .list-row{display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--border);cursor:pointer}
 .list-row:last-child{border-bottom:none}
@@ -235,6 +242,7 @@ body.app-mode .toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     <section class="screen" id="screen-stats"></section>
     <section class="screen" id="screen-assets"></section>
     <section class="screen" id="screen-year"></section>
+    <section class="screen" id="screen-settings"></section>
   </div>
   <button class="fab" id="fab"></button>
   <nav class="tabbar" id="tabbar"></nav>
@@ -275,6 +283,9 @@ const ICONS={
   check:'<polyline points="20 6 9 17 4 12"/>', x:'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
   transfer:'<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
   bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+  trash:'<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
+  down:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  sun:'<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'
 };
 function icon(n,s=20,c='currentColor'){return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]||ICONS.dots}</svg>`}
@@ -726,7 +737,7 @@ function renderAssets(){
   const loanIn=loans.filter(l=>l.type==='in'&&!l.settled).reduce((a,b)=>a+Number(b.amount),0);
   const net=totalAsset+loanOut-totalDebt-loanIn;
   $('screen-assets').innerHTML=`
-  <div class="page-head"><div class="page-title">资产</div><div class="icon-btn" onclick="openSettingsMenu()">${icon('gear',18)}</div></div>
+  <div class="page-head"><div class="page-title">资产</div><div class="icon-btn" onclick="go('settings')">${icon('gear',18)}</div></div>
   <div class="card net-card"><div class="net-label">净资产（含未结清借出/借入）</div><div class="net-big" style="font-size:${amtSize(net,34,14,296)}px">${fmt(net)}</div><div class="net-row"><div><span>总资产 = ${fmt(totalAsset+loanOut)}</span><strong style="font-size:${amtSize(totalAsset,14,8,112)}px">账户 ${fmt(totalAsset)}</strong><small>＋ 借出 ${fmt(loanOut)}</small></div><div><span>总负债 = ${fmt(totalDebt+loanIn)}</span><strong style="font-size:${amtSize(totalDebt,14,8,112)}px">账户 ${fmt(totalDebt)}</strong><small>＋ 借入 ${fmt(loanIn)}</small></div></div></div>
   <div class="card"><div class="section-title" style="margin:0 0 6px">我的账户 <span class="more" onclick="openAcct()">＋ 新增</span></div>
     ${S.accounts.map((a,idx)=>`<div class="acct" onclick="openAcct('${a.id}')"><div class="acct-ic" style="background:${a.balance<0?'#FDECEC':'#EAF1FF'}">${icon(ACC_ICON[a.type]||'card',19,a.balance<0?'#EB5757':'#3B6FE0')}</div><div class="acct-main"><b>${a.name}${a.type==='bank'?`<span class="acct-tag ${a.deposit==='fixed'?'fixed':''}">${a.deposit==='fixed'?'定期':'活期'}</span>`:''}</b></div><span class="acct-edit" onclick="event.stopPropagation();moveAcct('${a.id}',-1)" style="opacity:${idx===0 ? .3 : 1}">${icon('chevL',13)}</span><span class="acct-edit" onclick="event.stopPropagation();moveAcct('${a.id}',1)" style="opacity:${idx===S.accounts.length-1 ? .3 : 1}">${icon('chevR',13)}</span><span class="acct-edit">${icon('edit',15)}</span><div class="acct-sub"><span class="as-bal ${a.balance<0?'neg':''}" style="font-size:${amtSize(a.balance,16,11,260)}px">${fmt(a.balance)}</span><span class="as-info">${{cash:'现金',bank:'储蓄卡',wechat:'微信',alipay:'支付宝',credit:'信用卡'}[a.type]}${a.deposit==='fixed'&&a.type==='bank'?` · ${a.years||'?'}年 · 存入${a.startDate} · 到期${a.endDate||'—'}${dueInfo(a)&&dueInfo(a).text?` · <span style="color:${dueInfo(a).level==='over'?'var(--expense)':'var(--warning)'}">${dueInfo(a).text}</span>`:''}`:''}</span></div></div>`).join('')}
@@ -745,31 +756,128 @@ function renderAssets(){
   </div>
 `;
 }
-function openSettingsMenu(){
-  $('sheet').innerHTML=`<div class="sheet-head"><b>设置与数据</b><span class="icon-btn" onclick="closeSheet()">${icon('x',16)}</span></div><div class="sheet-body">
-    <div class="list-row" onclick="openSettings()"><span class="lr-main">到期提醒 / 偏好设置</span><span class="lr-sub">提醒 ${S.settings.remindDays} 天 ›</span></div>
-    <div class="list-row" onclick="openExport()"><span class="lr-main">导出 / 备份 / 恢复</span><span class="lr-sub">CSV · JSON ›</span></div>
+function renderSettings(){
+  const themeName=S.settings.theme==='dark'?'深色':'浅色';
+  $('screen-settings').innerHTML=`
+  <div class="page-head"><div class="page-title">设置</div><span class="icon-btn" onclick="go('assets')">${icon('x',16)}</span></div>
+  <div class="card" style="padding:4px 16px">
+    <div class="section-title" style="margin:10px 0 2px">偏好设置</div>
+    <div class="set-row" onclick="openRemindSet()">
+      <span class="set-ic" style="background:${S.settings.theme==='dark'?'#23345C':'#EAF1FF'}">${icon('bell',19,'#3B6FE0')}</span>
+      <span class="set-main"><b>到期提醒</b><small>提前 ${S.settings.remindDays} 天提醒</small></span>
+      <span class="set-arrow">${icon('chevR',16)}</span>
+    </div>
+    <div class="set-row" onclick="openThemeSet()">
+      <span class="set-ic" style="background:${S.settings.theme==='dark'?'#2A3343':'#F2F4F8'}">${icon('sun',19,'#F2994A')}</span>
+      <span class="set-main"><b>主题</b><small>${themeName}模式</small></span>
+      <span class="set-arrow">${icon('chevR',16)}</span>
+    </div>
+  </div>
+  <div class="card" style="padding:4px 16px">
+    <div class="section-title" style="margin:10px 0 2px">数据管理</div>
+    <div class="set-row" onclick="openDelDay()">
+      <span class="set-ic" style="background:${S.settings.theme==='dark'?'#3A2428':'#FDECEC'}">${icon('trash',19,'#EB5757')}</span>
+      <span class="set-main"><b>删除账单</b><small>按日 / 月 / 年批量删除，可撤销</small></span>
+      <span class="set-arrow">${icon('chevR',16)}</span>
+    </div>
+    <div class="set-row" onclick="openExport()">
+      <span class="set-ic" style="background:${S.settings.theme==='dark'?'#1E3A30':'#E7F6EF'}">${icon('down',19,'#2FA37B')}</span>
+      <span class="set-main"><b>导出 / 备份 / 恢复</b><small>CSV · JSON，防数据丢失</small></span>
+      <span class="set-arrow">${icon('chevR',16)}</span>
+    </div>
+  </div>
+  <div class="card" style="padding:4px 16px">
+    <div class="section-title" style="margin:10px 0 2px">关于</div>
+    <div class="set-row" style="cursor:default" onclick="toast('轻记 · 本地记账原型')">
+      <span class="set-ic" style="background:${S.settings.theme==='dark'?'#2A3343':'#F2F4F8'}">${icon('gear',19,'#6B7280')}</span>
+      <span class="set-main"><b>轻记</b><small>共 ${S.txns.length} 笔账单 · 数据仅存本机</small></span>
+      <span class="set-arrow"></span>
+    </div>
   </div>`;
-  $('mask').classList.add('show');requestAnimationFrame(()=>$('sheet').classList.add('open'));
 }
-function openSettings(){
-  $('sheet').innerHTML=`<div class="sheet-head"><b>偏好设置</b><span class="icon-btn" onclick="closeSheet()">${icon('x',16)}</span></div><div class="sheet-body">
+function openRemindSet(){
+  $('sheet').innerHTML=`<div class="sheet-head"><b>到期提醒</b><span class="icon-btn" onclick="closeSheet()">${icon('x',16)}</span></div><div class="sheet-body">
     <div class="field-label">定期到期提前提醒（天）</div>
     <input id="setRemind" class="txt-input" type="number" min="0" value="${S.settings.remindDays}" placeholder="如 30">
     <div class="tip">设置后，定期账户在到期前该天数内会在资产页显示提醒。设 0 表示到期当天提醒。</div>
-    <div class="field-label">主题</div>
-    <div class="seg"><button id="themeLight" class="${S.settings.theme==='light'?'on':''}" onclick="setThemeChoice('light')">浅色</button><button id="themeDark" class="${S.settings.theme==='dark'?'on':''}" onclick="setThemeChoice('dark')">深色</button></div>
-    <button class="btn-primary" onclick="saveSettings()">保存设置</button>
+    <button class="btn-primary" onclick="saveRemind()">保存</button>
   </div>`;
   $('mask').classList.add('show');requestAnimationFrame(()=>$('sheet').classList.add('open'));
 }
-function setThemeChoice(t){window._themeChoice=t;$('themeLight').className=t==='light'?'on':'';$('themeDark').className=t==='dark'?'on':''}
-function saveSettings(){
+function openThemeSet(){
+  $('sheet').innerHTML=`<div class="sheet-head"><b>主题</b><span class="icon-btn" onclick="closeSheet()">${icon('x',16)}</span></div><div class="sheet-body">
+    <div class="field-label">选择外观</div>
+    <div class="seg"><button id="themeLight" class="${S.settings.theme==='light'?'on':''}" onclick="setThemeChoice('light')">浅色</button><button id="themeDark" class="${S.settings.theme==='dark'?'on':''}" onclick="setThemeChoice('dark')">深色</button></div>
+    <div class="tip">选择后立即生效并保存。</div>
+    <button class="btn-primary" onclick="closeSheet()">完成</button>
+  </div>`;
+  $('mask').classList.add('show');requestAnimationFrame(()=>$('sheet').classList.add('open'));
+}
+function delGran(){return window._delGran||'day'}
+function setDelGran(g){
+  window._delGran=g;window._delConfirm=false;
+  ['day','month','year'].forEach(k=>{const b=$('dg'+k);if(b)b.className=k===g?'on':''});
+  const inp=$('delValue');if(!inp)return;
+  const today=todayStr();
+  inp.type=g==='day'?'date':g==='month'?'month':'number';
+  if(g==='year'){inp.min='2000';inp.max='2100';inp.value=today.slice(0,4)}
+  else inp.value=today.slice(0,g==='day'?10:7);
+  renderDelDay();
+}
+function delValue(){return ($('delValue')&&$('delValue').value)||''}
+function openDelDay(){
+  const g=delGran(),today=todayStr();
+  $('sheet').innerHTML=`<div class="sheet-head"><b>删除账单</b><span class="icon-btn" onclick="closeSheet()">${icon('x',16)}</span></div><div class="sheet-body">
+    <div class="field-label">删除范围</div>
+    <div class="seg"><button id="dgday" class="${g==='day'?'on':''}" onclick="setDelGran('day')">按日</button><button id="dgmonth" class="${g==='month'?'on':''}" onclick="setDelGran('month')">按月</button><button id="dgyear" class="${g==='year'?'on':''}" onclick="setDelGran('year')">按年</button></div>
+    <div class="field-label">${g==='day'?'选择日期':g==='month'?'选择月份':'选择年份'}</div>
+    <input id="delValue" class="txt-input" type="${g==='day'?'date':g==='month'?'month':'number'}" ${g==='year'?'min="2000" max="2100"':''} value="${g==='day'?today:g==='month'?today.slice(0,7):today.slice(0,4)}" onchange="window._delConfirm=false;renderDelDay()">
+    <div id="delDayInfo" style="margin-top:10px"></div>
+  </div>`;
+  $('mask').classList.add('show');requestAnimationFrame(()=>$('sheet').classList.add('open'));
+  renderDelDay();
+}
+function delRangeLabel(){
+  const g=delGran(),v=delValue();
+  if(g==='day')return v;
+  if(g==='month')return v.replace('-','年')+'月';
+  return v+'年';
+}
+function renderDelDay(){
+  const box=$('delDayInfo');if(!box)return;
+  const g=delGran(),v=delValue();
+  if(!v){box.innerHTML='<div class="tip">请选择'+({day:'日期',month:'月份',year:'年份'}[g])+'</div>';return}
+  if(g==='year'&&(isNaN(Number(v))||Number(v)<2000||Number(v)>2100)){box.innerHTML='<div class="tip">请输入有效年份</div>';return}
+  const list=S.txns.filter(t=>t.date.startsWith(v));
+  const out=list.filter(t=>t.type==='expense').reduce((a,b)=>a+Number(b.amount),0);
+  const inc=list.filter(t=>t.type==='income').reduce((a,b)=>a+Number(b.amount),0);
+  const label=delRangeLabel();
+  if(!list.length){box.innerHTML=`<div class="tip">${label} 没有账单</div>`;return}
+  const detail=list.slice(0,8).map(t=>`<div style="font-size:11px;color:var(--text-2);padding:3px 0">${t.date.slice(5)} ${t.category} · ${t.note||t.sub} · ${t.type==='income'?'+':'-'}${fmt(t.amount)}</div>`).join('')+(list.length>8?`<div class="tip">仅显示前 8 笔，共 ${list.length} 笔</div>`:'');
+  box.innerHTML=`<div class="card" style="padding:12px;margin-bottom:10px;box-shadow:none"><div style="font-size:12px;font-weight:600;margin-bottom:6px">${label} · 共 ${list.length} 笔</div><div style="font-size:11px;color:var(--text-2);margin-bottom:6px">支出 ${fmt(out)} · 收入 ${fmt(inc)}</div>${detail}</div>
+    ${window._delConfirm?`<div style="display:flex;gap:8px"><button class="btn-ghost" style="flex:1;color:var(--expense)" onclick="delDayTxns('${v}')">确认删除全部 ${list.length} 笔</button><button class="btn-ghost" style="flex:1" onclick="window._delConfirm=false;renderDelDay()">取消</button></div>`
+      :`<button class="btn-ghost" style="width:100%;color:var(--expense)" onclick="window._delConfirm=true;renderDelDay()">删除${label}全部账单</button>`}
+    <div class="tip">删除会同步回滚对应账户余额，删除后可点「撤销」恢复。</div>`;
+}
+function delDayTxns(v){
+  pushUndo();
+  const list=S.txns.filter(t=>t.date.startsWith(v));
+  list.forEach(t=>{
+    const acc=S.accounts.find(a=>a.name===t.account);
+    if(acc)acc.balance+=(t.type==='income'?-Number(t.amount):Number(t.amount));
+  });
+  S.txns=S.txns.filter(t=>!t.date.startsWith(v));
+  window._delConfirm=false;save();renderAll();renderDelDay();toast('已删除 '+delRangeLabel()+' 的 '+list.length+' 笔账单',true);
+}
+function setThemeChoice(t){
+  S.settings.theme=t;applyTheme();save();renderAll();
+  $('themeLight').className=t==='light'?'on':'';$('themeDark').className=t==='dark'?'on':'';
+  toast('已切换为'+(t==='dark'?'深色':'浅色')+'模式');
+}
+function saveRemind(){
   const d=parseInt($('setRemind').value,10);
   if(isNaN(d)||d<0){toast('请输入有效天数');return}
-  S.settings.remindDays=d;
-  const t=window._themeChoice||S.settings.theme;S.settings.theme=t;
-  applyTheme();save();closeSheet();renderAll();toast('设置已保存');
+  S.settings.remindDays=d;save();closeSheet();renderAll();toast('提醒设置已保存');
 }
 function applyTheme(){
   const dark=S.settings.theme==='dark';
@@ -845,7 +953,7 @@ function delLoan(id){
   }
   S.loans=S.loans.filter(x=>x.id!==id);save();renderAll();toast('已删除，余额已回滚',true);
 }
-function renderAll(){renderTabs();renderHome();renderStats();renderAssets();renderYear()}
+function renderAll(){renderTabs();renderHome();renderStats();renderAssets();renderYear();renderSettings()}
 
 function spendableAccounts(){return S.accounts.filter(a=>!(a.type==='bank'&&a.deposit==='fixed'))}
 function accountOptions(type){
@@ -1081,6 +1189,7 @@ function doUndo(){
   try{
     S=JSON.parse(undoSnap);normalize();save();undoSnap=null;renderAll();
     if($('sheet').classList.contains('open')&&$('sheet').innerHTML.indexOf('记账模板')>=0)openTemplates();
+    if($('delValue'))renderDelDay();
     toast('已撤销');
   }catch(e){toast('撤销失败')}
 }
