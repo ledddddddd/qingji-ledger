@@ -144,12 +144,13 @@ body.theme-dark .due-banner{background:#3A2E18;border-color:#5A4620;color:#F0B65
 .dp-day.sel.today{color:#fff}
 .dp-day:active{background:var(--primary-soft)}
 .dp-grid{touch-action:pan-y}
-.dp-cal-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
+.dp-cal-head{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:8px}
 .dp-cal-head .icon-btn{width:30px;height:30px;flex:0 0 auto}
-.dp-nav{display:flex;gap:6px;align-items:center}
-.dp-today-btn{border:none;background:var(--primary-soft);color:var(--primary-dark);font-size:12px;font-weight:600;padding:7px 12px;border-radius:9px;cursor:pointer}
+.dp-nav{display:flex;gap:2px;align-items:center;min-width:0}
+.dp-sel{border:none;background:transparent;font-size:14px;font-weight:700;color:var(--text);outline:none;cursor:pointer;padding:4px 2px;-webkit-appearance:none;appearance:none;max-width:82px}
+.dp-today-btn{border:none;background:var(--primary-soft);color:var(--primary-dark);font-size:12px;font-weight:600;padding:7px 11px;border-radius:9px;cursor:pointer;flex:0 0 auto;white-space:nowrap}
 body.theme-dark .dp-today-btn{color:#A9C4FF}
-.dp-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 8px}
+.dp-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 8px}
 .dp-grid{margin-bottom:8px}
 .fab{position:absolute;bottom:80px;left:50%;transform:translateX(-50%);width:58px;height:58px;border-radius:50%;background:var(--primary);color:#fff;border:4px solid var(--bg);box-shadow:0 8px 20px rgba(59,111,224,.4);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:6}
 .tabbar{position:absolute;bottom:0;left:0;right:0;height:66px;background:#fff;border-top:1px solid var(--border);display:flex;padding:0 18px 8px;z-index:5}
@@ -595,6 +596,11 @@ function openDatePick(target,mode,val){
 function dpText(){const p=window._dp;return p.mode==='year'?p.y+'年':p.mode==='month'?p.y+'年'+p.m+'月':p.y+'年'+p.m+'月'+p.d+'日'}
 function dpVal(){const p=window._dp;return p.mode==='year'?String(p.y):p.mode==='month'?p.y+'-'+String(p.m).padStart(2,'0'):p.y+'-'+String(p.m).padStart(2,'0')+'-'+String(p.d).padStart(2,'0')}
 function dpToday(){const p=window._dp,t=new Date();p.y=t.getFullYear();p.m=t.getMonth()+1;p.d=t.getDate();renderDatePick()}
+/* 快捷回到今天的按钮文案：按粒度用当天的日/月/年纯数字标记 */
+function dpTodayLabel(){
+  const p=window._dp,t=new Date();
+  return String(p.mode==='year'?t.getFullYear():p.mode==='month'?t.getMonth()+1:t.getDate());
+}
 function dpShift(n){
   const p=window._dp,dt=new Date(p.y,p.m-1+n,1);
   p.y=dt.getFullYear();p.m=dt.getMonth()+1;
@@ -604,10 +610,6 @@ function dpShiftYear(n){window._dp.y+=n;renderDatePick()}
 function renderDatePick(){
   const p=window._dp,y=p.y,m=p.m,d=p.d,t=new Date();
   const isToday=(yy,mm,dd)=>yy===t.getFullYear()&&mm===t.getMonth()+1&&dd===t.getDate();
-  const nav=`<div class="dp-cal-head">
-    <div class="dp-nav"><span class="icon-btn" onclick="dpShift(-1)">${icon('chevL',14)}</span><span style="font-size:15px;font-weight:700;min-width:86px;text-align:center">${y}年${m}月</span><span class="icon-btn" onclick="dpShift(1)">${icon('chevR',14)}</span></div>
-    <button class="dp-today-btn" onclick="dpToday()">今天</button>
-  </div>`;
   let body='';
   if(p.mode==='day'){
     const days=new Date(y,m,0).getDate(),first=new Date(y,m-1,1).getDay();
@@ -616,23 +618,26 @@ function renderDatePick(){
       const cls=['dp-day',i===d?'sel':'',isToday(y,m,i)?'today':''].join(' ');
       grid+=`<span class="${cls}" onclick="dpPick(${i})">${i}</span>`;
     }
-    body=`${nav}<div class="dp-week"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
-      <div class="dp-grid" id="dpGrid" ontouchstart="dpTs(event)" ontouchend="dpTe(event)">${grid}</div>
-      <div class="input-row" style="margin-top:8px"><select class="sel-input" onchange="dpYM('y',this.value)">${yearOpts(String(y))}</select><select class="sel-input" onchange="dpYM('m',this.value)">${monthOpts(String(m))}</select></div>`;
+    body=`<div class="dp-cal-head">
+      <div class="dp-nav"><span class="icon-btn" onclick="dpShift(-1)">${icon('chevL',14)}</span><select class="dp-sel" onchange="dpYM('y',this.value)">${yearOpts(String(y))}</select><select class="dp-sel" onchange="dpYM('m',this.value)">${monthOpts(String(m))}</select><span class="icon-btn" onclick="dpShift(1)">${icon('chevR',14)}</span></div>
+      <button class="dp-today-btn" onclick="dpToday()">${dpTodayLabel()}</button>
+    </div>
+    <div class="dp-week"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+    <div class="dp-grid" id="dpGrid" ontouchstart="dpTs(event)" ontouchend="dpTe(event)">${grid}</div>`;
   }else if(p.mode==='month'){
     let tiles='';for(let i=1;i<=12;i++)tiles+=`<span class="dp-day ${i===m?'sel':''}" style="padding:12px 0" onclick="dpPickM(${i})">${i}月</span>`;
-    body=`<div class="dp-cal-head"><div class="dp-nav"><span class="icon-btn" onclick="dpShiftYear(-1)">${icon('chevL',14)}</span><span style="font-size:15px;font-weight:700;min-width:60px;text-align:center">${y}年</span><span class="icon-btn" onclick="dpShiftYear(1)">${icon('chevR',14)}</span></div><button class="dp-today-btn" onclick="dpToday()">今天</button></div>
+    body=`<div class="dp-cal-head"><div class="dp-nav"><span class="icon-btn" onclick="dpShiftYear(-1)">${icon('chevL',14)}</span><select class="dp-sel" onchange="dpYM('y',this.value)">${yearOpts(String(y))}</select><span class="icon-btn" onclick="dpShiftYear(1)">${icon('chevR',14)}</span></div><button class="dp-today-btn" onclick="dpToday()">${dpTodayLabel()}</button></div>
       <div class="dp-grid" style="grid-template-columns:repeat(4,1fr);margin-top:8px">${tiles}</div>`;
   }else{
     const cur=t.getFullYear(),ys=[];for(let i=cur+2;i>=2000;i--)ys.push(i);
     let tiles='';ys.forEach(v=>{tiles+=`<span class="dp-day ${v===y?'sel':''}" style="padding:10px 0" onclick="dpPickY(${v})">${v}年</span>`});
-    body=`<div class="dp-bar"><span style="font-size:13px;color:var(--text-2)">选择年份</span><button class="dp-today-btn" onclick="dpToday()">今天</button></div>
+    body=`<div class="dp-bar"><span style="font-size:13px;color:var(--text-2)">选择年份</span><button class="dp-today-btn" onclick="dpToday()">${dpTodayLabel()}</button></div>
       <div class="dp-grid" style="grid-template-columns:repeat(4,1fr);max-height:280px;overflow-y:auto">${tiles}</div>`;
   }
   const title=p.mode==='year'?'选择年份':p.mode==='month'?'选择年月':'选择日期';
   openSheet2(`<div class="sheet-head"><b>${title}</b><span class="icon-btn" onclick="closeSheet2()">${icon('x',16)}</span></div><div class="sheet-body">
     ${body}
-    ${p.mode==='day'?'<div class="tip" style="text-align:center;margin:8px 0 0">左右滑动切换月份 · 点击数字选择</div>':''}
+    ${p.mode==='day'?'<div class="tip" style="text-align:center;margin:8px 0 0">左右滑动或下拉切换月份 · 点击数字选择</div>':''}
     <button class="btn-primary" onclick="dpConfirm()">确认 ${dpText()}</button>
   </div>`);
 }
