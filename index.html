@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-title" content="轻记">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-red-192.png">
+<link rel="icon" href="icon-red-192.png">
 <title>轻记 · 个人记账</title>
 <style>
 :root{
@@ -125,6 +125,20 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Micr
 .loan-who{font-size:12px;font-weight:600;flex:0 0 auto}
 .loan-acct{font-size:11px;color:var(--text-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .loan-amt{font-size:13px;font-weight:700;flex:0 0 auto;white-space:nowrap}
+.loan-main{flex:1;min-width:0;cursor:pointer}
+.loan-d1{font-size:11px;color:var(--text-3)}
+.loan-d2{font-size:12px;font-weight:600;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.loan-d2 .la{font-weight:400;color:var(--text-3);margin-left:4px}
+.ymd-sec{margin-bottom:12px}
+.ymd-lab{font-size:12px;color:var(--text-2);font-weight:600;margin-bottom:6px}
+.ymd-grid{display:flex;flex-wrap:wrap;gap:6px;max-height:130px;overflow-y:auto}
+.ymd-cell{padding:7px 11px;border-radius:9px;background:#F2F4F8;font-size:13px;color:var(--text);cursor:pointer;min-width:44px;text-align:center}
+.ymd-cell.on{background:var(--primary);color:#fff;font-weight:700}
+body.theme-dark .ymd-cell{background:#2A3343}
+.date-with-pick{display:flex;gap:6px}
+.date-with-pick input{flex:1;min-width:0}
+.ymd-btn{border:1px solid var(--border);background:#F2F4F8;color:var(--text-2);font-size:11px;padding:0 9px;border-radius:10px;cursor:pointer;white-space:nowrap}
+body.theme-dark .ymd-btn{background:#2A3343;color:var(--text-2)}
 .acct.dragging{opacity:.55;background:var(--primary-soft);border-radius:12px}
 .due-banner{display:flex;align-items:center;gap:8px;background:#FFF6E5;border:1px solid #FFE0B2;color:#B97606;border-radius:12px;padding:9px 12px;font-size:12px;margin-bottom:10px;cursor:pointer}
 body.theme-dark .due-banner{background:#3A2E18;border-color:#5A4620;color:#F0B65A}
@@ -575,6 +589,38 @@ function openDatePick(){
 }
 function dpYM(y,m){setMonth(y,m);openDatePick()}
 function chooseDay(d){window._viewDay=d;closeSheet();renderAll();toast('已切换到 '+S.viewMonth+'-'+String(d).padStart(2,'0'))}
+/* 通用年月日点击选择器：target=qStart/qEnd/del */
+window._yp={target:'',mode:'day',y:2024,m:1,d:1};
+function openYmdPick(target,mode,val){
+  const p=window._yp;p.target=target;p.mode=mode||'day';
+  const parts=String(val||'').split('-').map(Number),now=new Date();
+  p.y=parts[0]||now.getFullYear();p.m=parts[1]||now.getMonth()+1;p.d=parts[2]||now.getDate();
+  renderYmdPick();
+  $('mask').classList.add('show');requestAnimationFrame(()=>$('sheet').classList.add('open'));
+}
+function inYmd(k,v){const p=window._yp;p[k]=v;const dm=new Date(p.y,p.m,0).getDate();if(p.d>dm)p.d=dm;renderYmdPick()}
+function renderYmdPick(){
+  const p=window._yp,cur=new Date().getFullYear(),days=new Date(p.y,p.m,0).getDate();
+  let ys='';for(let y=cur+2;y>=2000;y--)ys+=`<span class="ymd-cell ${y===p.y?'on':''}" onclick="inYmd('y',${y})">${y}</span>`;
+  let ms='';for(let m=1;m<=12;m++)ms+=`<span class="ymd-cell ${m===p.m?'on':''}" onclick="inYmd('m',${m})">${m}月</span>`;
+  let ds='';for(let d=1;d<=days;d++)ds+=`<span class="ymd-cell ${d===p.d?'on':''}" onclick="inYmd('d',${d})">${d}</span>`;
+  const title=p.mode==='year'?'选择年份':p.mode==='month'?'选择年月':'选择年月日';
+  $('sheet').innerHTML=`<div class="sheet-head"><b>${title}</b><span class="icon-btn" onclick="closeSheet()">${icon('x',16)}</span></div><div class="sheet-body">
+    <div class="ymd-sec"><div class="ymd-lab">年</div><div class="ymd-grid">${ys}</div></div>
+    ${p.mode!=='year'?`<div class="ymd-sec"><div class="ymd-lab">月</div><div class="ymd-grid">${ms}</div></div>`:''}
+    ${p.mode==='day'?`<div class="ymd-sec"><div class="ymd-lab">日</div><div class="ymd-grid">${ds}</div></div>`:''}
+    <div class="ymd-lab" style="margin:10px 0 8px">已选：${ymdText()}</div>
+    <button class="btn-primary" onclick="ymdConfirm()">确定</button>
+  </div>`;
+}
+function ymdText(){const p=window._yp;return p.mode==='year'?p.y+'年':p.mode==='month'?p.y+'年'+p.m+'月':p.y+'年'+p.m+'月'+p.d+'日'}
+function ymdConfirm(){
+  const p=window._yp;
+  const val=p.mode==='year'?String(p.y):p.mode==='month'?p.y+'-'+String(p.m).padStart(2,'0'):p.y+'-'+String(p.m).padStart(2,'0')+'-'+String(p.d).padStart(2,'0');
+  if(p.target==='qStart'||p.target==='qEnd'){const el=$(p.target);if(el)el.value=val}
+  else if(p.target==='del'){window._delSel=val;window._delConfirm=false;openDelDay();toast('已选择 '+ymdText());return}
+  closeSheet();
+}
 
 function renderTabs(){
   $('tabbar').innerHTML=[['home','list','明细'],['stats','chart','统计'],['year','trend','年度'],['assets','wallet','资产']].map(([k,i,l])=>`<div class="tab ${tab===k?'active':''}" onclick="go('${k}')">${icon(i,21)}<span>${l}</span></div>`).join('');
@@ -761,8 +807,8 @@ function renderQueryCard(){
   const qs=window._qStart||firstDay,qe=window._qEnd||lastDay,qc=window._qCat||'';
   return `<div class="card"><div class="section-title" style="margin:0 0 10px">区间开销查询</div>
     <div class="query-grid">
-      <div><div class="field-label" style="margin:0 0 4px">起始日期</div><input id="qStart" type="date" value="${qs}"></div>
-      <div><div class="field-label" style="margin:0 0 4px">结束日期</div><input id="qEnd" type="date" value="${qe}"></div>
+      <div><div class="field-label" style="margin:0 0 4px">起始日期</div><div class="date-with-pick"><input id="qStart" type="date" value="${qs}"><button type="button" class="ymd-btn" onclick="openYmdPick('qStart','day',document.getElementById('qStart').value)">点选</button></div></div>
+      <div><div class="field-label" style="margin:0 0 4px">结束日期</div><div class="date-with-pick"><input id="qEnd" type="date" value="${qe}"><button type="button" class="ymd-btn" onclick="openYmdPick('qEnd','day',document.getElementById('qEnd').value)">点选</button></div></div>
       <div class="q-full"><div class="field-label" style="margin:6px 0 4px">开销项目（可输入任意关键词，留空=全部）</div><input id="qCat" list="qCatList" value="${qc}" placeholder="如：餐饮 / 外卖 / 咖啡 / 交通"><datalist id="qCatList">${[...new Set(S.txns.filter(t=>t.type==='expense').flatMap(t=>[t.category,t.sub,t.note].filter(Boolean)))].map(c=>`<option value="${c}">`).join('')}</datalist></div>
     </div>
     <button class="btn-primary" style="margin-top:12px" onclick="runQuery()">查询</button>
@@ -808,7 +854,7 @@ function renderAssets(){
   </div>
   <div class="card"><div class="section-title" style="margin:0 0 6px">借出 / 借入 <span class="more" onclick="openLoan()">＋ 记一笔</span></div>
     <div class="tri" style="margin-bottom:8px"><div><span>别人欠我</span><strong style="color:var(--income);font-size:15px">${fmt(loanOut)}</strong></div><div><span>我欠别人</span><strong style="color:var(--expense);font-size:15px">${fmt(loanIn)}</strong></div></div>
-    ${loans.length?loans.map(l=>{const c=l.type==='out'?'var(--income)':'var(--expense)';const dt=l.date?l.date.split('-'):['','',''];return `<div class="loan-item"><div class="loan-line"><span class="loan-date">${dt[0]}年${Number(dt[1])}月${Number(dt[2])}日</span><span class="loan-who" style="color:${c}">${l.person}${l.type==='out'?'借出':'借入'}</span><span class="loan-acct">${l.accountName||'未指定账户'}${l.settled?' · 已结清'+(l.settleAccountName?'（'+l.settleAccountName+'）':''):''}</span></div><span class="loan-amt" style="color:${c}">${l.type==='out'?'+':'-'}${fmt(l.amount)}</span><span class="acct-edit" onclick="toggleLoan('${l.id}')" title="切换结清">${icon(l.settled?'check':'dots',14)}</span><span class="acct-edit" onclick="delLoan('${l.id}')">${icon('x',13)}</span></div>`}).join(''):'<div class="empty" style="padding:14px 0">暂无借出/借入记录</div>'}
+    ${loans.length?loans.map(l=>{const c=l.type==='out'?'var(--income)':'var(--expense)';const dt=l.date?l.date.split('-'):['','',''];return `<div class="loan-item" onclick="openLoan('${l.id}')"><div class="loan-main"><div class="loan-d1">${dt[0]}年${Number(dt[1])}月${Number(dt[2])}日</div><div class="loan-d2"><span style="color:${c}">${l.person} ${l.type==='out'?'借出':'借入'}</span><span class="la">${l.accountName||'未指定账户'}${l.settled?' · 已结清'+(l.settleAccountName?'（'+l.settleAccountName+'）':''):''}</span></div></div><span class="loan-amt" style="color:${c}">${l.type==='out'?'+':'-'}${fmt(l.amount)}</span><span class="acct-edit" onclick="event.stopPropagation();toggleLoan('${l.id}')" title="切换结清">${icon(l.settled?'check':'dots',14)}</span><span class="acct-edit" onclick="event.stopPropagation();delLoan('${l.id}')">${icon('x',13)}</span></div>`}).join(''):'<div class="empty" style="padding:14px 0">暂无借出/借入记录</div>'}
     <div class="tip">借出=从所选账户转给对方（应收），借入=转入所选账户（应付）。点 ✓ 结清时可选收款/付款账户；未结清金额计入总资产/总负债。</div>
   </div>
 `;
@@ -832,7 +878,7 @@ function renderSettings(){
   </div>
   <div class="card" style="padding:4px 16px">
     <div class="section-title" style="margin:10px 0 2px">数据管理</div>
-    <div class="set-row" onclick="openDelDay()">
+    <div class="set-row" onclick="window._delSel='';openDelDay()">
       <span class="set-ic" style="background:${S.settings.theme==='dark'?'#3A2428':'#FDECEC'}">${icon('trash',19,'#EB5757')}</span>
       <span class="set-main"><b>删除账单</b><small>按日 / 月 / 年批量删除，可撤销</small></span>
       <span class="set-arrow">${icon('chevR',16)}</span>
@@ -872,23 +918,20 @@ function openThemeSet(){
 }
 function delGran(){return window._delGran||'day'}
 function setDelGran(g){
-  window._delGran=g;window._delConfirm=false;
+  window._delGran=g;window._delConfirm=false;window._delSel='';
   ['day','month','year'].forEach(k=>{const b=$('dg'+k);if(b)b.className=k===g?'on':''});
-  const inp=$('delValue');if(!inp)return;
-  const today=todayStr();
-  inp.type=g==='day'?'date':g==='month'?'month':'number';
-  if(g==='year'){inp.min='2000';inp.max='2100';inp.value=today.slice(0,4)}
-  else inp.value=today.slice(0,g==='day'?10:7);
-  renderDelDay();
+  openDelDay();
 }
 function delValue(){return ($('delValue')&&$('delValue').value)||''}
 function openDelDay(){
   const g=delGran(),today=todayStr();
+  const def=g==='day'?today:g==='month'?today.slice(0,7):today.slice(0,4);
+  const val=window._delSel||def;
   $('sheet').innerHTML=`<div class="sheet-head"><b>删除账单</b><span class="icon-btn" onclick="closeSheet()">${icon('x',16)}</span></div><div class="sheet-body">
     <div class="field-label">删除范围</div>
     <div class="seg"><button id="dgday" class="${g==='day'?'on':''}" onclick="setDelGran('day')">按日</button><button id="dgmonth" class="${g==='month'?'on':''}" onclick="setDelGran('month')">按月</button><button id="dgyear" class="${g==='year'?'on':''}" onclick="setDelGran('year')">按年</button></div>
     <div class="field-label">${g==='day'?'选择日期':g==='month'?'选择月份':'选择年份'}</div>
-    <input id="delValue" class="txt-input" type="${g==='day'?'date':g==='month'?'month':'number'}" ${g==='year'?'min="2000" max="2100"':''} value="${g==='day'?today:g==='month'?today.slice(0,7):today.slice(0,4)}" onchange="window._delConfirm=false;renderDelDay()">
+    <div class="date-with-pick"><input id="delValue" class="txt-input" type="${g==='day'?'date':g==='month'?'month':'number'}" ${g==='year'?'min="2000" max="2100"':''} value="${val}" onchange="window._delConfirm=false;renderDelDay()"><button type="button" class="ymd-btn" onclick="openYmdPick('del','${g}',document.getElementById('delValue').value)">点选</button></div>
     <div id="delDayInfo" style="margin-top:10px"></div>
   </div>`;
   $('mask').classList.add('show');requestAnimationFrame(()=>$('sheet').classList.add('open'));
@@ -968,27 +1011,41 @@ function acctDragEnd(e){
   if(acctDrag.active){acctDrag.active=false;acctDrag.id=null;window._dragJustEnded=true;setTimeout(()=>{window._dragJustEnded=false},350);save();renderAll();toast('账户顺序已调整');}
   acctDrag.id=null;
 }
-function openLoan(){
-  $('sheet').innerHTML=`<div class="sheet-head"><b>记一笔借出/借入</b><span class="icon-btn" onclick="closeSheet()">${icon('x',16)}</span></div><div class="sheet-body">
+function openLoan(id){
+  const l=id?(S.loans||[]).find(x=>x.id===id):null;
+  const lt=l?l.type:'out';
+  window._lnType=lt;window._lnEditId=id||'';
+  $('sheet').innerHTML=`<div class="sheet-head"><b>${l?'编辑借出/借入':'记一笔借出/借入'}</b><span class="icon-btn" onclick="closeSheet()">${icon('x',16)}</span></div><div class="sheet-body">
     <div class="seg"><button id="lnOut" class="on" onclick="lnType('out')">借给别人（别人欠我）</button><button id="lnIn" onclick="lnType('in')">我借入（我欠别人）</button></div>
-    <div class="field-label">往来账户</div><select id="lnAcct" class="sel-input">${S.accounts.map(a=>`<option value="${a.id}">${a.name}（${fmt(a.balance)}）</option>`).join('')}</select>
-    <div class="field-label">对方姓名</div><input id="lnPerson" class="txt-input" placeholder="如：张三">
-    <div class="field-label">金额（支持算式）</div><input id="lnAmt" class="txt-input" type="text" placeholder="如 500 或 200+300">
-    <div class="field-label">日期</div><input id="lnDate" class="txt-input" type="date" value="${todayStr()}">
+    <div class="field-label">往来账户</div><select id="lnAcct" class="sel-input">${S.accounts.map(a=>`<option value="${a.id}" ${l&&a.id===l.accountId?'selected':''}>${a.name}（${fmt(a.balance)}）</option>`).join('')}</select>
+    <div class="field-label">对方姓名</div><input id="lnPerson" class="txt-input" placeholder="如：张三" value="${l?l.person:''}">
+    <div class="field-label">金额（支持算式）</div><input id="lnAmt" class="txt-input" type="text" placeholder="如 500 或 200+300" value="${l?l.amount:''}">
+    <div class="field-label">日期</div><input id="lnDate" class="txt-input" type="date" value="${l?l.date:todayStr()}">
     <div class="tip" id="lnHint">借出：从所选账户转出给对方；借入：转入所选账户。</div>
-    <button class="btn-primary" onclick="saveLoan()">保存</button>
+    <button class="btn-primary" onclick="saveLoan('${id||''}')">保存</button>
+    ${l?`<button class="btn-ghost" style="width:100%;margin-top:10px;color:var(--expense)" onclick="closeSheet();delLoan('${id}')">删除这条</button>`:''}
   </div>`;
-  window._lnType='out';
+  if(lt==='in')lnType('in');else lnType('out');
   $('mask').classList.add('show');requestAnimationFrame(()=>$('sheet').classList.add('open'));
 }
 function lnType(t){window._lnType=t;$('lnOut').className=t==='out'?'on':'';$('lnIn').className=t==='in'?'on':'';$('lnHint').textContent=t==='out'?'借出：从所选账户转出给对方。':'借入：对方还款/借款转入所选账户。'}
-function saveLoan(){
+function saveLoan(id){
   const person=$('lnPerson').value.trim(),amount=calcExpr($('lnAmt').value),date=$('lnDate').value||todayStr();
   const acc=S.accounts.find(a=>a.id===$('lnAcct').value);
   if(!person){toast('请输入对方姓名');return}
   if(amount===null||amount<=0){toast('请输入有效金额');return}
   if(!acc){toast('请选择往来账户');return}
   S.loans=S.loans||[];
+  if(id){
+    const l=S.loans.find(x=>x.id===id);if(!l){toast('记录不存在');return}
+    if(l.settled){toast('已结清的记录请先取消结清再编辑');return}
+    const oldAcc=S.accounts.find(a=>a.id===l.accountId);
+    if(oldAcc)oldAcc.balance=Number((oldAcc.balance+(l.type==='in'?-l.amount:l.amount)).toFixed(2));
+    acc.balance=Number((acc.balance+(window._lnType==='in'?amount:-amount)).toFixed(2));
+    l.type=window._lnType;l.person=person;l.amount=amount;l.date=date;l.accountId=acc.id;l.accountName=acc.name;
+    save();closeSheet();renderAll();toast('已更新，余额已同步');
+    return;
+  }
   S.loans.push({id:uid(),type:window._lnType,person,amount,date,settled:false,accountId:acc.id,accountName:acc.name});
   acc.balance=Number((acc.balance+(window._lnType==='in'?amount:-amount)).toFixed(2));
   save();closeSheet();renderAll();toast('已记录，账户余额已同步');
