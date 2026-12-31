@@ -129,29 +129,27 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Micr
 .loan-d1{font-size:11px;color:var(--text-3)}
 .loan-d2{font-size:12px;font-weight:600;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .loan-d2 .la{font-weight:400;color:var(--text-3);margin-left:4px}
-.wheel-preview{text-align:center;font-size:15px;font-weight:700;color:var(--primary);padding:4px 0 12px}
-.wheel-wrap{display:flex;gap:8px;justify-content:center;margin-bottom:4px}
-.wheel-sec{flex:1;min-width:0;text-align:center}
-.wheel-lab{font-size:11px;color:var(--text-3);margin-bottom:4px}
-.wheel-col{height:180px;overflow-y:auto;scroll-snap-type:y mandatory;padding:72px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch;background:#F6F7FA;border-radius:12px}
-.wheel-col::-webkit-scrollbar{display:none}
-.wheel-item{height:36px;line-height:36px;scroll-snap-align:center;font-size:15px;color:var(--text-2);cursor:pointer}
-.wheel-item.on{color:var(--primary);font-weight:700;font-size:17px}
-body.theme-dark .wheel-col{background:#2A3343}
 .date-with-pick input[readonly]{cursor:pointer;background:#fff}
 body.theme-dark .date-with-pick input[readonly]{background:#202734}
 .acct.dragging{opacity:.55;background:var(--primary-soft);border-radius:12px}
 .due-banner{display:flex;align-items:center;gap:8px;background:#FFF6E5;border:1px solid #FFE0B2;color:#B97606;border-radius:12px;padding:9px 12px;font-size:12px;margin-bottom:10px;cursor:pointer}
 body.theme-dark .due-banner{background:#3A2E18;border-color:#5A4620;color:#F0B65A}
-.refresh-banner{display:flex;align-items:center;gap:6px;background:var(--primary-soft);color:var(--primary-dark);border-radius:10px;padding:6px 12px;font-size:11px;margin-bottom:10px}
-body.theme-dark .refresh-banner{color:#A9C4FF}
 #mask2{z-index:12}
 #sheet2{z-index:13}
 .dp-week,.dp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
 .dp-week span{font-size:11px;color:var(--text-3);padding:6px 0}
 .dp-day{padding:9px 0;border-radius:9px;font-size:13px;cursor:pointer;color:var(--text)}
 .dp-day.sel{background:var(--primary);color:#fff;font-weight:700}
+.dp-day.today{box-shadow:0 0 0 1px var(--primary) inset;color:var(--primary);font-weight:700}
+.dp-day.sel.today{color:#fff}
 .dp-day:active{background:var(--primary-soft)}
+.dp-grid{touch-action:pan-y}
+.dp-cal-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
+.dp-cal-head .icon-btn{width:30px;height:30px;flex:0 0 auto}
+.dp-nav{display:flex;gap:6px;align-items:center}
+.dp-today-btn{border:none;background:var(--primary-soft);color:var(--primary-dark);font-size:12px;font-weight:600;padding:7px 12px;border-radius:9px;cursor:pointer}
+body.theme-dark .dp-today-btn{color:#A9C4FF}
+.dp-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 8px}
 .dp-grid{margin-bottom:8px}
 .fab{position:absolute;bottom:80px;left:50%;transform:translateX(-50%);width:58px;height:58px;border-radius:50%;background:var(--primary);color:#fff;border:4px solid var(--bg);box-shadow:0 8px 20px rgba(59,111,224,.4);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:6}
 .tabbar{position:absolute;bottom:0;left:0;right:0;height:66px;background:#fff;border-top:1px solid var(--border);display:flex;padding:0 18px 8px;z-index:5}
@@ -584,95 +582,78 @@ function datePicker(){
 /* 二级弹层（日期选择叠加在表单弹层之上，不破坏原表单） */
 function openSheet2(html){$('sheet2').innerHTML=html;$('mask2').classList.add('show');requestAnimationFrame(()=>$('sheet2').classList.add('open'))}
 function closeSheet2(){$('sheet2').classList.remove('open');$('mask2').classList.remove('show')}
-/* 明细页右上角日历：点数字仅选中，点击「确认xx年xx月xx日」才生效 */
-window._dp={y:0,m:0,d:0};
-function openDatePick(){
-  const y=Number(S.viewMonth.slice(0,4)),m=Number(S.viewMonth.slice(5)),d=pickDay();
-  window._dp={y:y,m:m,d:d};renderDatePick();
-}
-function renderDatePick(){
-  const p=window._dp,y=p.y,m=p.m,d=p.d,days=new Date(y,m,0).getDate();
-  let grid='';
-  for(let i=1;i<=days;i++)grid+=`<span class="dp-day ${i===d?'sel':''}" onclick="dpPick(${i})">${i}</span>`;
-  openSheet2(`<div class="sheet-head"><b>选择日期</b><span class="icon-btn" onclick="closeSheet2()">${icon('x',16)}</span></div><div class="sheet-body">
-    <div class="input-row"><select class="sel-input" onchange="dpYM('y',this.value)">${yearOpts(String(y))}</select><select class="sel-input" onchange="dpYM('m',this.value)">${monthOpts(String(m))}</select></div>
-    <div class="dp-week"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
-    <div class="dp-grid">${grid}</div>
-    <button class="btn-primary" onclick="dpConfirm()">确认 ${y}年${m}月${d}日</button>
-  </div>`);
-}
-function dpPick(d){window._dp.d=d;renderDatePick()}
-function dpYM(k,v){const p=window._dp;p[k]=Number(v);const dm=new Date(p.y,p.m,0).getDate();if(p.d>dm)p.d=dm;renderDatePick()}
-function dpConfirm(){
-  const p=window._dp;window._viewDay=p.d;setMonth(p.y,p.m);closeSheet2();
-  toast('已切换到 '+p.y+'年'+p.m+'月'+p.d+'日');
-}
-/* 通用年月日滚轮选择器（可滚动 + 可点击数字，点「确认xx年xx月xx日」才生效）：target=qStart/qEnd/del/lnDate/txnDate/acStart/acEnd */
-window._yp={target:'',mode:'day',y:2024,m:1,d:1};
-const YMD_ITEM_H=36;
-function openYmdPick(target,mode,val){
-  const p=window._yp;p.target=target;p.mode=mode||'day';
+/* 统一日历日期选择器（明细页右上角 & 所有日期设置入口共用）
+   点数字/切月份仅改临时选态，点击「确认xx年xx月xx日」才生效；支持左右滑动切月、快速回到今天 */
+window._dp={target:'',mode:'day',y:0,m:0,d:0};
+function openDatePick(target,mode,val){
+  const p=window._dp;p.target=target||'';p.mode=mode||'day';window._dpSwiped=false;
   const parts=String(val||'').split('-').map(Number),now=new Date();
-  p.y=parts[0]||now.getFullYear();p.m=parts[1]||now.getMonth()+1;p.d=parts[2]||now.getDate();
-  renderYmdPick();
+  if(!p.target){const[y,m]=S.viewMonth.split('-').map(Number);p.y=y;p.m=m;p.d=pickDay()}
+  else{p.y=parts[0]||now.getFullYear();p.m=parts[1]||now.getMonth()+1;p.d=parts[2]||now.getDate()}
+  renderDatePick();
 }
-function inYmd(k,v){const p=window._yp;p[k]=v;const dm=new Date(p.y,p.m,0).getDate();if(p.d>dm)p.d=dm;renderYmdPick()}
-function ymdColHtml(k,items,cur,unit){
-  return `<div class="wheel-col" id="wc-${k}" onscroll="ypScroll('${k}',this)">${items.map(v=>`<div class="wheel-item ${v===cur?'on':''}" data-v="${v}" onclick="inYmd('${k}',${v})">${v}${unit||''}</div>`).join('')}</div>`;
+function dpText(){const p=window._dp;return p.mode==='year'?p.y+'年':p.mode==='month'?p.y+'年'+p.m+'月':p.y+'年'+p.m+'月'+p.d+'日'}
+function dpVal(){const p=window._dp;return p.mode==='year'?String(p.y):p.mode==='month'?p.y+'-'+String(p.m).padStart(2,'0'):p.y+'-'+String(p.m).padStart(2,'0')+'-'+String(p.d).padStart(2,'0')}
+function dpToday(){const p=window._dp,t=new Date();p.y=t.getFullYear();p.m=t.getMonth()+1;p.d=t.getDate();renderDatePick()}
+function dpShift(n){
+  const p=window._dp,dt=new Date(p.y,p.m-1+n,1);
+  p.y=dt.getFullYear();p.m=dt.getMonth()+1;
+  const dm=new Date(p.y,p.m,0).getDate();if(p.d>dm)p.d=dm;renderDatePick();
 }
-function ymdText(){const p=window._yp;return p.mode==='year'?p.y+'年':p.mode==='month'?p.y+'年'+p.m+'月':p.y+'年'+p.m+'月'+p.d+'日'}
-function renderYmdPick(){
-  const p=window._yp,curYear=new Date().getFullYear(),days=new Date(p.y,p.m,0).getDate();
-  const years=[];for(let y=curYear+2;y>=2000;y--)years.push(y);
-  const months=[];for(let m=1;m<=12;m++)months.push(m);
-  const ds=[];for(let d=1;d<=days;d++)ds.push(d);
-  const title=p.mode==='year'?'选择年份':p.mode==='month'?'选择年月':'选择年月日';
+function dpShiftYear(n){window._dp.y+=n;renderDatePick()}
+function renderDatePick(){
+  const p=window._dp,y=p.y,m=p.m,d=p.d,t=new Date();
+  const isToday=(yy,mm,dd)=>yy===t.getFullYear()&&mm===t.getMonth()+1&&dd===t.getDate();
+  const nav=`<div class="dp-cal-head">
+    <div class="dp-nav"><span class="icon-btn" onclick="dpShift(-1)">${icon('chevL',14)}</span><span style="font-size:15px;font-weight:700;min-width:86px;text-align:center">${y}年${m}月</span><span class="icon-btn" onclick="dpShift(1)">${icon('chevR',14)}</span></div>
+    <button class="dp-today-btn" onclick="dpToday()">今天</button>
+  </div>`;
+  let body='';
+  if(p.mode==='day'){
+    const days=new Date(y,m,0).getDate(),first=new Date(y,m-1,1).getDay();
+    let grid='';for(let i=0;i<first;i++)grid+='<span></span>';
+    for(let i=1;i<=days;i++){
+      const cls=['dp-day',i===d?'sel':'',isToday(y,m,i)?'today':''].join(' ');
+      grid+=`<span class="${cls}" onclick="dpPick(${i})">${i}</span>`;
+    }
+    body=`${nav}<div class="dp-week"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+      <div class="dp-grid" id="dpGrid" ontouchstart="dpTs(event)" ontouchend="dpTe(event)">${grid}</div>
+      <div class="input-row" style="margin-top:8px"><select class="sel-input" onchange="dpYM('y',this.value)">${yearOpts(String(y))}</select><select class="sel-input" onchange="dpYM('m',this.value)">${monthOpts(String(m))}</select></div>`;
+  }else if(p.mode==='month'){
+    let tiles='';for(let i=1;i<=12;i++)tiles+=`<span class="dp-day ${i===m?'sel':''}" style="padding:12px 0" onclick="dpPickM(${i})">${i}月</span>`;
+    body=`<div class="dp-cal-head"><div class="dp-nav"><span class="icon-btn" onclick="dpShiftYear(-1)">${icon('chevL',14)}</span><span style="font-size:15px;font-weight:700;min-width:60px;text-align:center">${y}年</span><span class="icon-btn" onclick="dpShiftYear(1)">${icon('chevR',14)}</span></div><button class="dp-today-btn" onclick="dpToday()">今天</button></div>
+      <div class="dp-grid" style="grid-template-columns:repeat(4,1fr);margin-top:8px">${tiles}</div>`;
+  }else{
+    const cur=t.getFullYear(),ys=[];for(let i=cur+2;i>=2000;i--)ys.push(i);
+    let tiles='';ys.forEach(v=>{tiles+=`<span class="dp-day ${v===y?'sel':''}" style="padding:10px 0" onclick="dpPickY(${v})">${v}年</span>`});
+    body=`<div class="dp-bar"><span style="font-size:13px;color:var(--text-2)">选择年份</span><button class="dp-today-btn" onclick="dpToday()">今天</button></div>
+      <div class="dp-grid" style="grid-template-columns:repeat(4,1fr);max-height:280px;overflow-y:auto">${tiles}</div>`;
+  }
+  const title=p.mode==='year'?'选择年份':p.mode==='month'?'选择年月':'选择日期';
   openSheet2(`<div class="sheet-head"><b>${title}</b><span class="icon-btn" onclick="closeSheet2()">${icon('x',16)}</span></div><div class="sheet-body">
-    <div class="wheel-preview">${ymdText()}</div>
-    <div class="wheel-wrap">
-      <div class="wheel-sec"><div class="wheel-lab">年</div>${ymdColHtml('y',years,p.y,'年')}</div>
-      ${p.mode!=='year'?`<div class="wheel-sec"><div class="wheel-lab">月</div>${ymdColHtml('m',months,p.m,'月')}</div>`:''}
-      ${p.mode==='day'?`<div class="wheel-sec"><div class="wheel-lab">日</div>${ymdColHtml('d',ds,p.d,'日')}</div>`:''}
-    </div>
-    <div class="tip" style="text-align:center;margin:6px 0 0">上下滑动或直接点击数字选择</div>
-    <button class="btn-primary" id="ymdOk" onclick="ymdConfirm()">确认 ${ymdText()}</button>
+    ${body}
+    ${p.mode==='day'?'<div class="tip" style="text-align:center;margin:8px 0 0">左右滑动切换月份 · 点击数字选择</div>':''}
+    <button class="btn-primary" onclick="dpConfirm()">确认 ${dpText()}</button>
   </div>`);
-  setTimeout(centerWheels,0);
 }
-function centerWheels(){
-  const p=window._yp;
-  [['y',p.y],['m',p.m],['d',p.d]].forEach(([k,v])=>{
-    const el=document.getElementById('wc-'+k);if(!el)return;
-    const items=el.querySelectorAll('.wheel-item');let idx=0;
-    for(let i=0;i<items.length;i++){if(Number(items[i].getAttribute('data-v'))===Number(v)){idx=i;break}}
-    el.scrollTop=idx*YMD_ITEM_H;
-  });
+function dpPick(d){if(window._dpSwiped)return;window._dp.d=d;renderDatePick()}
+function dpPickM(m){window._dp.m=m;renderDatePick()}
+function dpPickY(y){window._dp.y=y;renderDatePick()}
+function dpYM(k,v){const p=window._dp;p[k]=Number(v);const dm=new Date(p.y,p.m,0).getDate();if(p.d>dm)p.d=dm;renderDatePick()}
+function dpTs(e){const t=e.touches&&e.touches[0];window._dpTs=t?{x:t.clientX,y:t.clientY}:null;window._dpSwiped=false}
+function dpTe(e){
+  const s=window._dpTs,t=e.changedTouches&&e.changedTouches[0];window._dpTs=null;
+  if(!s||!t)return;
+  const dx=t.clientX-s.x,dy=t.clientY-s.y;
+  if(Math.abs(dx)>38&&Math.abs(dx)>Math.abs(dy)*1.2){window._dpSwiped=true;dpShift(dx<0?1:-1)}
 }
-function ypScroll(k,el){
-  clearTimeout(el._t);
-  el._t=setTimeout(()=>{
-    const p=window._yp;
-    const idx=Math.round(el.scrollTop/YMD_ITEM_H);
-    const items=el.querySelectorAll('.wheel-item');
-    if(!items.length)return;
-    const i=Math.max(0,Math.min(items.length-1,idx));
-    const v=Number(items[i].getAttribute('data-v'));
-    if(p[k]===v)return;
-    p[k]=v;
-    if(k==='y'||k==='m'){const dm=new Date(p.y,p.m,0).getDate();if(p.d>dm)p.d=dm;}
-    const prev=document.querySelector('.wheel-preview');if(prev)prev.textContent=ymdText();
-    const ok=document.getElementById('ymdOk');if(ok)ok.textContent='确认 '+ymdText();
-    el.querySelectorAll('.wheel-item').forEach((it,j)=>it.classList.toggle('on',j===i));
-    if(k==='y'||k==='m')renderYmdPick();
-  },140);
-}
-function ymdConfirm(){
-  const p=window._yp;
-  const val=p.mode==='year'?String(p.y):p.mode==='month'?p.y+'-'+String(p.m).padStart(2,'0'):p.y+'-'+String(p.m).padStart(2,'0')+'-'+String(p.d).padStart(2,'0');
-  if(p.target==='del'){window._delSel=val;window._delConfirm=false;closeSheet2();openDelDay();toast('已选择 '+ymdText());return}
+function dpConfirm(){
+  const p=window._dp,val=dpVal();
+  closeSheet2();
+  if(!p.target){window._viewDay=p.d;setMonth(p.y,p.m);toast('已切换到 '+dpText());return}
+  if(p.target==='del'){window._delSel=val;window._delConfirm=false;openDelDay();toast('已选择 '+dpText());return}
   const el=$(p.target);if(el)el.value=val;
   if(p.target==='acStart'&&typeof calcMaturity==='function')calcMaturity();
-  closeSheet2();
 }
 
 function renderTabs(){
@@ -860,8 +841,8 @@ function renderQueryCard(){
   const qs=window._qStart||firstDay,qe=window._qEnd||lastDay,qc=window._qCat||'';
   return `<div class="card"><div class="section-title" style="margin:0 0 10px">区间开销查询</div>
     <div class="query-grid">
-      <div><div class="field-label" style="margin:0 0 4px">起始日期</div><input id="qStart" type="text" readonly value="${qs}" onclick="openYmdPick('qStart','day',this.value)" style="cursor:pointer"></div>
-      <div><div class="field-label" style="margin:0 0 4px">结束日期</div><input id="qEnd" type="text" readonly value="${qe}" onclick="openYmdPick('qEnd','day',this.value)" style="cursor:pointer"></div>
+      <div><div class="field-label" style="margin:0 0 4px">起始日期</div><input id="qStart" type="text" readonly value="${qs}" onclick="openDatePick('qStart','day',this.value)" style="cursor:pointer"></div>
+      <div><div class="field-label" style="margin:0 0 4px">结束日期</div><input id="qEnd" type="text" readonly value="${qe}" onclick="openDatePick('qEnd','day',this.value)" style="cursor:pointer"></div>
       <div class="q-full"><div class="field-label" style="margin:6px 0 4px">开销项目（可输入任意关键词，留空=全部）</div><input id="qCat" list="qCatList" value="${qc}" placeholder="如：餐饮 / 外卖 / 咖啡 / 交通"><datalist id="qCatList">${[...new Set(S.txns.filter(t=>t.type==='expense').flatMap(t=>[t.category,t.sub,t.note].filter(Boolean)))].map(c=>`<option value="${c}">`).join('')}</datalist></div>
     </div>
     <button class="btn-primary" style="margin-top:12px" onclick="runQuery()">查询</button>
@@ -984,7 +965,7 @@ function openDelDay(){
     <div class="field-label">删除范围</div>
     <div class="seg"><button id="dgday" class="${g==='day'?'on':''}" onclick="setDelGran('day')">按日</button><button id="dgmonth" class="${g==='month'?'on':''}" onclick="setDelGran('month')">按月</button><button id="dgyear" class="${g==='year'?'on':''}" onclick="setDelGran('year')">按年</button></div>
     <div class="field-label">${g==='day'?'选择日期':g==='month'?'选择月份':'选择年份'}</div>
-    <div class="date-with-pick"><input id="delValue" class="txt-input" type="text" readonly value="${val}" onclick="openYmdPick('del','${g}',this.value)" style="cursor:pointer"></div>
+    <div class="date-with-pick"><input id="delValue" class="txt-input" type="text" readonly value="${val}" onclick="openDatePick('del','${g}',this.value)" style="cursor:pointer"></div>
     <div id="delDayInfo" style="margin-top:10px"></div>
   </div>`;
   $('mask').classList.add('show');requestAnimationFrame(()=>$('sheet').classList.add('open'));
@@ -1073,7 +1054,7 @@ function openLoan(id){
     <div class="field-label">往来账户</div><select id="lnAcct" class="sel-input">${S.accounts.map(a=>`<option value="${a.id}" ${l&&a.id===l.accountId?'selected':''}>${a.name}（${fmt(a.balance)}）</option>`).join('')}</select>
     <div class="field-label">对方姓名</div><input id="lnPerson" class="txt-input" placeholder="如：张三" value="${l?l.person:''}">
     <div class="field-label">金额（支持算式）</div><input id="lnAmt" class="txt-input" type="text" placeholder="如 500 或 200+300" value="${l?l.amount:''}">
-    <div class="field-label">日期</div><div class="date-with-pick"><input id="lnDate" class="txt-input" type="text" readonly value="${l?l.date:todayStr()}" onclick="openYmdPick('lnDate','day',this.value)" style="cursor:pointer"></div>
+    <div class="field-label">日期</div><div class="date-with-pick"><input id="lnDate" class="txt-input" type="text" readonly value="${l?l.date:todayStr()}" onclick="openDatePick('lnDate','day',this.value)" style="cursor:pointer"></div>
     <div class="tip" id="lnHint">借出：从所选账户转出给对方；借入：转入所选账户。</div>
     <button class="btn-primary" onclick="saveLoan('${id||''}')">保存</button>
     ${l?`<button class="btn-ghost" style="width:100%;margin-top:10px;color:var(--expense)" onclick="closeSheet();delLoan('${id}')">删除这条</button>`:''}
@@ -1149,10 +1130,11 @@ function refreshStamp(){
 function renderAll(){
   renderTabs();renderHome();renderStats();renderAssets();renderYear();renderSettings();
   const hits=S.accounts.filter(a=>a.type==='bank'&&a.deposit==='fixed'&&a.endDate&&dueInfo(a)&&dueInfo(a).text);
-  let html=`<div class="refresh-banner">已刷新 ${window._refreshAt||refreshStamp()}</div>`;
-  if(hits.length)html+=hits.map(a=>`<div class="due-banner" onclick="go('assets')">${icon('bell',14)}<span>${a.name}：${dueInfo(a).text}</span></div>`).join('');
-  const scr=document.querySelectorAll('.screen');
-  for(let i=0;i<scr.length;i++)scr[i].innerHTML=html+scr[i].innerHTML;
+  if(hits.length){
+    const html=hits.map(a=>`<div class="due-banner" onclick="go('assets')">${icon('bell',14)}<span>${a.name}：${dueInfo(a).text}</span></div>`).join('');
+    const scr=document.querySelectorAll('.screen');
+    for(let i=0;i<scr.length;i++)scr[i].innerHTML=html+scr[i].innerHTML;
+  }
 }
 
 function spendableAccounts(){return S.accounts.filter(a=>!isLocked(a))}
@@ -1182,7 +1164,7 @@ function openSheet(type,preCat){
     <div class="field-label">二级分类</div><div class="subcats" id="subGrid"></div>
     <div class="field-label">账户与备注</div><div class="input-row"><select id="acct" onchange="acctChange()">${accountOptions(type)}</select><input id="note" placeholder="备注（可选）"></div>
     <div class="field-label">日期（默认今天，可补记）</div>
-    <div class="date-with-pick"><input id="txnDate" class="txt-input" type="text" readonly value="${todayStr()}" onclick="openYmdPick('txnDate','day',this.value)" style="cursor:pointer"></div>
+    <div class="date-with-pick"><input id="txnDate" class="txt-input" type="text" readonly value="${todayStr()}" onclick="openDatePick('txnDate','day',this.value)" style="cursor:pointer"></div>
     <div class="tip" id="acctTip">${type==='expense'?'定期/攒着账户不支持支出，已从列表排除。':''}</div>
     <button class="btn-primary" onclick="saveTxn()">保存</button></div>`;
   window._sheetType=type;window._selCat=selCat;window._selSub=null;
@@ -1316,9 +1298,9 @@ function openAcct(id){
     <div id="depositWrap" style="display:${isSubType(selType)?'block':'none'}">
       <div class="field-label">${selType==='alipay'?'余额宝类型':'存款类型'}</div><select id="acDeposit" class="sel-input" onchange="acDepositChange()"><option value="demand" ${dep==='demand'?'selected':''}>${depositLabel(selType,'demand')}</option><option value="fixed" ${dep==='fixed'?'selected':''}>${depositLabel(selType,'fixed')}</option></select>
       <div id="fixedWrap" style="display:${selType==='bank'&&dep==='fixed'?'block':'none'}">
-        <div class="field-label">存入日期</div><div class="date-with-pick"><input id="acStart" class="txt-input" type="text" readonly value="${(a&&a.startDate)||todayStr()}" onclick="openYmdPick('acStart','day',this.value)" style="cursor:pointer"></div>
+        <div class="field-label">存入日期</div><div class="date-with-pick"><input id="acStart" class="txt-input" type="text" readonly value="${(a&&a.startDate)||todayStr()}" onclick="openDatePick('acStart','day',this.value)" style="cursor:pointer"></div>
         <div class="field-label">存入年限</div><input id="acYears" class="txt-input" type="text" placeholder="如 1 / 2 / 3，可含小数" value="${(a&&a.years)||'1'}" oninput="calcMaturity()">
-        <div class="field-label">到期日期（自动计算，可修改）</div><div class="date-with-pick"><input id="acEnd" class="txt-input" type="text" readonly value="${(a&&a.endDate)||''}" onclick="openYmdPick('acEnd','day',this.value)" style="cursor:pointer"></div>
+        <div class="field-label">到期日期（自动计算，可修改）</div><div class="date-with-pick"><input id="acEnd" class="txt-input" type="text" readonly value="${(a&&a.endDate)||''}" onclick="openDatePick('acEnd','day',this.value)" style="cursor:pointer"></div>
       </div>
     </div>
     <div class="field-label">当前余额（支持计算，如 100-2 → 98）</div><input id="acBal" class="txt-input" type="text" value="${a?a.balance:0}" oninput="previewCalc()" placeholder="可直接输入算式">
@@ -1434,6 +1416,7 @@ $('fab').addEventListener('click',()=>openSheet('expense'));
 (function(){const list=document.querySelectorAll('.screen');for(let i=0;i<list.length;i++)list[i].classList.remove('active');const el=$('screen-'+tab);if(el)el.classList.add('active')})();
 window._refreshAt=refreshStamp();
 renderAll();
+setTimeout(function(){toast('最近一次刷新 '+window._refreshAt)},300);
 </script>
 </body>
 </html>
