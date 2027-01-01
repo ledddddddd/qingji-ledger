@@ -178,19 +178,22 @@ body.theme-dark .year-chip.on{color:#A9C4FF}
 .cat-label-row{display:flex;align-items:center;justify-content:space-between}
 .cat-edit-btn{font-size:11px;color:var(--primary);border:1px solid var(--primary);border-radius:8px;padding:3px 10px;cursor:pointer;font-weight:600}
 .cat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
-.cat-item{text-align:center;cursor:pointer;padding:6px 0;border-radius:10px;position:relative;touch-action:none}
+.cat-item{text-align:center;cursor:pointer;padding:6px 0;border-radius:10px;position:relative}
 .cat-item.sel{background:var(--primary-soft)}
-.cat-item .ci{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 5px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
-.cat-item .ci svg{pointer-events:none}
+.cat-item .ci{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 5px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .cat-item span{font-size:10px;color:var(--text-2);user-select:text;-webkit-user-select:text}
 .cat-add .ci{border:1px dashed #C9CFDA}
-.cat-item.dragging{opacity:.55;background:var(--primary-soft);transform:scale(1.04)}
+.cat-mv{display:flex;justify-content:center;gap:8px;margin-top:3px}
+.cat-mv span,.sub-mv{font-size:12px;line-height:1;color:var(--primary);background:var(--primary-soft);border-radius:6px;padding:3px 8px;cursor:pointer;font-weight:700}
+.cat-mv span.dis,.sub-mv.dis{opacity:.25;pointer-events:none}
+body.theme-dark .cat-mv span,body.theme-dark .sub-mv{color:#A9C4FF}
 .cat-minus{position:absolute;top:0;right:2px;width:18px;height:18px;line-height:16px;border-radius:50%;background:var(--expense);color:#fff;font-size:14px;text-align:center;font-weight:700;cursor:pointer;z-index:2}
 .subcats{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-.subcat{padding:7px 12px;border-radius:16px;background:#F2F4F8;font-size:12px;color:var(--text-2);cursor:pointer;position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+.subcat{padding:7px 12px;border-radius:16px;background:#F2F4F8;font-size:12px;color:var(--text-2);cursor:pointer;position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .subcat.sel{background:var(--primary);color:#fff}
-.subcat.dragging{opacity:.55;background:var(--primary-soft);color:var(--primary)}
+.subcat.sel .sub-mv{background:rgba(255,255,255,.25);color:#fff}
 .subcat .cat-minus{top:-6px;right:-6px;width:16px;height:16px;line-height:14px;font-size:12px}
+.subcat .sub-mv{margin:0 4px}
 .sub-add{border:1px dashed #C9CFDA;background:transparent;color:var(--text-3);font-weight:700;padding:7px 12px}
 .input-row{display:flex;gap:10px}
 .input-row select,.input-row input{flex:1;border:1px solid var(--border);border-radius:11px;padding:11px 12px;font-size:13px;color:var(--text);background:#fff;outline:none;min-width:0}
@@ -1276,10 +1279,8 @@ function switchSeg(t){
   if($('acct')){$('acct').innerHTML=accountOptions(t);acctChange()}
   drawCat();
 }
-/* Category editing: long-press enters edit mode, minus removes, plus adds custom */
-window._catEdit=false;window._lpTimer=null;window._lpFired=false;
-function lpStart(){clearTimeout(window._lpTimer);window._lpFired=false;window._lpTimer=setTimeout(function(){window._lpTimer=null;window._lpFired=true;window._catEdit=true;drawCat()},480)}
-function lpEnd(){if(window._lpTimer){clearTimeout(window._lpTimer);window._lpTimer=null}}
+/* Category editing: dedicated edit button, minus removes, plus adds custom, arrows reorder */
+window._catEdit=false;
 function exitCatEdit(){window._catEdit=false;drawCat()}
 function toggleCatEdit(){window._catEdit=!window._catEdit;drawCat()}
 function drawCat(){
@@ -1287,157 +1288,37 @@ function drawCat(){
   const eb=document.getElementById('catEditBtn');if(eb)eb.textContent=ed?'完成':'编辑';
   if(cats.length&&!cats.some(c=>c.n===window._selCat))window._selCat=cats[0].n;
   const minus=(fn,name)=>ed?`<span class="cat-minus" onclick="event.stopPropagation();${fn}('${name}')">−</span>`:'';
-  /* Whole tile is the touch handle; drag starts only when the press begins on the icon, label stays selectable */
-  const catHtml=cats.map(c=>`<div class="cat-item ${window._selCat===c.n?'sel':''}" data-cat="${c.n}" onclick="pickCat('${c.n}')" onmousedown="catTouchStart(event,'${c.n}')" ontouchstart="catTouchStart(event,'${c.n}')" oncontextmenu="return false">${minus('delCat',c.n)}<div class="ci" style="background:${c.bg}">${icon(c.i,21,c.c)}</div><span>${c.n}</span></div>`).join('');
+  /* Edit mode: arrows reorder (tap-based, reliable on mobile); 其他 stays at the end */
+  const catHtml=cats.map((c,i)=>`<div class="cat-item ${window._selCat===c.n?'sel':''}" data-cat="${c.n}" onclick="pickCat('${c.n}')" oncontextmenu="return false">${minus('delCat',c.n)}<div class="ci" style="background:${c.bg}">${icon(c.i,21,c.c)}</div><span>${c.n}</span>${ed&&c.n!=='其他'?`<div class="cat-mv"><span class="${i<=0?'dis':''}" onclick="event.stopPropagation();moveCat('${c.n}',-1)">‹</span><span class="${i>=cats.length-1||(cats[i+1]&&cats[i+1].n==='其他')?'dis':''}" onclick="event.stopPropagation();moveCat('${c.n}',1)">›</span></div>`:''}</div>`).join('');
   $('catGrid').innerHTML=catHtml+`<div class="cat-item cat-add" onclick="openAddCat()"><div class="ci" style="background:#F2F4F8">${icon('plus',21,'#9CA3AF')}</div><span>新增</span></div>`+(ed?`<div class="cat-item" onclick="exitCatEdit()"><div class="ci" style="background:#EAF1FF">${icon('check',21,'#3B6FE0')}</div><span>完成</span></div>`:'');
   const c=cats.find(x=>x.n===window._selCat)||cats[0];
   if(c&&window._selSub&&c.subs.indexOf(window._selSub)<0)window._selSub=null;
-  /* Secondary category tile: whole tile is the handle, text selection disabled */
-  const subHtml=c?c.subs.map(s=>`<div class="subcat ${window._selSub===s?'sel':''}" data-sub="${s}" onclick="pickSub('${s}')" onmousedown="subDragStart(event,'${s}')" ontouchstart="subDragStart(event,'${s}')" oncontextmenu="return false">${minus('delSub',s)}${s}</div>`).join(''):'';
+  const subHtml=c?c.subs.map((s,i)=>`<div class="subcat ${window._selSub===s?'sel':''}" data-sub="${s}" onclick="pickSub('${s}')" oncontextmenu="return false">${minus('delSub',s)}${ed&&s!=='其他'?`<span class="sub-mv ${i<=0?'dis':''}" onclick="event.stopPropagation();moveSub('${s}',-1)">‹</span>`:''}${s}${ed&&s!=='其他'?`<span class="sub-mv ${i>=c.subs.length-1||c.subs[i+1]==='其他'?'dis':''}" onclick="event.stopPropagation();moveSub('${s}',1)">›</span>`:''}</div>`).join(''):'';
   $('subGrid').innerHTML=subHtml+`<div class="subcat sub-add" onclick="openAddSub()">＋</div>`;
 }
-/* Document-level drag listeners keep the gesture alive even when the finger leaves the tile */
-function bindDragDoc(moveFn,endFn){
-  if(!document.addEventListener)return;
-  document.addEventListener('mousemove',moveFn);
-  document.addEventListener('mouseup',endFn);
-  try{document.addEventListener('touchmove',moveFn,{passive:false})}
-  catch(err){document.addEventListener('touchmove',moveFn,false)}
-  document.addEventListener('touchend',endFn);
-  document.addEventListener('touchcancel',endFn);
+/* Tap arrows to move a category one step; 其他 is pinned to the end */
+function moveCat(n,dir){
+  const t=window._sheetType,cats=CAT[t];
+  const i=cats.findIndex(c=>c.n===n);if(i<0)return;
+  if(n==='其他')return;
+  const j=i+dir;
+  if(j<0||j>=cats.length)return;
+  if(cats[j].n==='其他')return;
+  const item=cats.splice(i,1)[0];cats.splice(j,0,item);
+  syncCats();drawCat();
 }
-function unbindDragDoc(moveFn,endFn){
-  if(!document.removeEventListener)return;
-  document.removeEventListener('mousemove',moveFn);
-  document.removeEventListener('mouseup',endFn);
-  document.removeEventListener('touchmove',moveFn);
-  document.removeEventListener('touchend',endFn);
-  document.removeEventListener('touchcancel',endFn);
+function moveSub(s,dir){
+  const t=window._sheetType,c=CAT[t].find(x=>x.n===window._selCat);if(!c)return;
+  const i=c.subs.indexOf(s);if(i<0)return;
+  if(s==='其他')return;
+  const j=i+dir;
+  if(j<0||j>=c.subs.length)return;
+  if(c.subs[j]==='其他')return;
+  const item=c.subs.splice(i,1)[0];c.subs.splice(j,0,item);
+  syncCats();drawCat();
 }
-/* Long-press icon: drag-reorder only; editing is toggled via the dedicated button */
-window._catDrag={name:null,timer:null,active:false,moved:false};
-function catTouchStart(e,name){
-  if(e.target&&e.target.closest&&e.target.closest('.cat-minus'))return;
-  const pt=e.touches&&e.touches[0]?e.touches[0]:e;
-  const el=(pt&&document.elementFromPoint&&document.elementFromPoint(pt.clientX,pt.clientY))||e.target;
-  /* Only a press that begins on the icon starts a drag; the text label stays selectable */
-  if(!el||!el.closest||!el.closest('.ci'))return;
-  catDragStart(e,name);
-}
-function catDragStart(e,name){
-  if(e.target&&e.target.closest&&e.target.closest('.cat-minus'))return;
-  window._lpFired=false;
-  const d=window._catDrag;d.name=name;d.active=false;d.moved=false;
-  clearTimeout(d.timer);
-  bindDragDoc(catDragMove,catDragEnd);
-  d.timer=setTimeout(function(){
-    d.active=true;window._lpFired=true;
-    const list=document.querySelectorAll('#catGrid .cat-item[data-cat]');
-    for(let i=0;i<list.length;i++){if(list[i].dataset.cat===name)list[i].classList.add('dragging')}
-    if(navigator.vibrate)navigator.vibrate(15);
-  },450);
-}
-function catDragMove(e){
-  const d=window._catDrag;if(!d.name)return;
-  if(!d.active){clearTimeout(d.timer);return}
-  if(e.cancelable)e.preventDefault();
-  const pt=e.touches&&e.touches[0]?e.touches[0]:e;
-  if(!pt)return;
-  const el=document.elementFromPoint(pt.clientX,pt.clientY);
-  const item=el&&el.closest?el.closest('#catGrid .cat-item[data-cat]'):null;
-  const grid=document.getElementById('catGrid');if(!grid)return;
-  if(!item||!item.dataset.cat||item.dataset.cat===d.name)return;
-  const dragEl=grid.querySelector('.cat-item[data-cat="'+d.name+'"]');if(!dragEl)return;
-  const items=[].slice.call(grid.querySelectorAll('.cat-item[data-cat]'));
-  const fi=items.indexOf(dragEl),ti=items.indexOf(item);
-  if(fi<0||ti<0)return;
-  if(fi<ti)grid.insertBefore(dragEl,item.nextSibling);else grid.insertBefore(dragEl,item);
-  d.moved=true;
-}
-function catDragEnd(){
-  const d=window._catDrag;
-  clearTimeout(d.timer);d.timer=null;
-  unbindDragDoc(catDragMove,catDragEnd);
-  if(!d.name)return;
-  const name=d.name;d.name=null;
-  if(!d.active){d.moved=false;return;}
-  d.active=false;
-  const moved=d.moved;d.moved=false;
-  if(moved){
-    const t=window._sheetType,grid=document.getElementById('catGrid');
-    if(grid){
-      const order=[].slice.call(grid.querySelectorAll('.cat-item[data-cat]')).map(x=>x.dataset.cat);
-      const map={};CAT[t].forEach(c=>map[c.n]=c);
-      const arr=order.map(n=>map[n]).filter(Boolean);
-      if(arr.length===CAT[t].length)CAT[t].splice(0,CAT[t].length,arr[0],...arr.slice(1));syncCats();
-    }
-    toast('分类顺序已调整');
-  }
-  window._lpFired=true;setTimeout(function(){window._lpFired=false},100);
-  drawCat();
-}
-/* Secondary categories: long-press anywhere on the tile (keep 其他 at end) */
-window._subDrag={name:null,timer:null,active:false,moved:false};
-function subDragStart(e,name){
-  if(e.target&&e.target.closest&&e.target.closest('.cat-minus'))return;
-  if(name==='其他')return;
-  window._lpFired=false;
-  const d=window._subDrag;d.name=name;d.active=false;d.moved=false;
-  clearTimeout(d.timer);
-  bindDragDoc(subDragMove,subDragEnd);
-  d.timer=setTimeout(function(){
-    d.active=true;window._lpFired=true;
-    const list=document.querySelectorAll('#subGrid .subcat[data-sub]');
-    for(let i=0;i<list.length;i++){if(list[i].dataset.sub===name)list[i].classList.add('dragging')}
-    if(navigator.vibrate)navigator.vibrate(15);
-  },450);
-}
-function subDragMove(e){
-  const d=window._subDrag;if(!d.name)return;
-  if(!d.active){clearTimeout(d.timer);return}
-  if(e.cancelable)e.preventDefault();
-  const pt=e.touches&&e.touches[0]?e.touches[0]:e;
-  if(!pt)return;
-  const el=document.elementFromPoint(pt.clientX,pt.clientY);
-  const item=el&&el.closest?el.closest('#subGrid .subcat[data-sub]'):null;
-  const grid=document.getElementById('subGrid');if(!grid)return;
-  if(!item||!item.dataset.sub||item.dataset.sub===d.name)return;
-  const dragEl=grid.querySelector('.subcat[data-sub="'+d.name+'"]');if(!dragEl)return;
-  const items=[].slice.call(grid.querySelectorAll('.subcat[data-sub]'));
-  const fi=items.indexOf(dragEl),ti=items.indexOf(item);
-  if(fi<0||ti<0)return;
-  if(item.dataset.sub==='其他')grid.insertBefore(dragEl,item);
-  else if(fi<ti)grid.insertBefore(dragEl,item.nextSibling);
-  else grid.insertBefore(dragEl,item);
-  d.moved=true;
-}
-function subDragEnd(){
-  const d=window._subDrag;
-  clearTimeout(d.timer);d.timer=null;
-  unbindDragDoc(subDragMove,subDragEnd);
-  if(!d.name)return;
-  d.name=null;
-  if(!d.active){d.moved=false;return;}
-  d.active=false;
-  const moved=d.moved;d.moved=false;
-  if(moved){
-    const t=window._sheetType,c=CAT[t].find(x=>x.n===window._selCat);
-    const grid=document.getElementById('subGrid');
-    if(c&&grid){
-      const hasOther=c.subs.indexOf('其他')>=0;
-      const order=[].slice.call(grid.querySelectorAll('.subcat[data-sub]')).map(x=>x.dataset.sub).filter(x=>x!=='其他');
-      if(order.length===c.subs.filter(s=>s!=='其他').length){
-        const arr=hasOther?order.concat(['其他']):order;
-        c.subs.splice(0,c.subs.length,arr[0],...arr.slice(1));syncCats()
-      }
-    }
-    toast('二级分类顺序已调整');
-  }
-  window._lpFired=true;setTimeout(function(){window._lpFired=false},100);
-  drawCat();
-}
-function pickCat(n){if(window._catEdit||window._lpFired){window._lpFired=false;return}window._selCat=n;window._selSub=null;drawCat()}
-function pickSub(s){if(window._catEdit||window._lpFired){window._lpFired=false;return}window._selSub=s;drawCat()}
+function pickCat(n){if(window._catEdit)return;window._selCat=n;window._selSub=null;drawCat()}
+function pickSub(s){if(window._catEdit)return;window._selSub=s;drawCat()}
 function delCat(n){
   const t=window._sheetType;
   if(CAT[t].length<=1){toast('至少保留一个分类');return}
