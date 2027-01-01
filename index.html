@@ -1338,7 +1338,8 @@ function catDragStart(e,name){
   },450);
 }
 function catDragMove(e){
-  const d=window._catDrag;if(!d.active||!d.name)return;
+  const d=window._catDrag;if(!d.name)return;
+  if(!d.active){clearTimeout(d.timer);return}
   if(e.cancelable)e.preventDefault();
   const pt=e.touches&&e.touches[0]?e.touches[0]:e;
   if(!pt)return;
@@ -1392,7 +1393,8 @@ function subDragStart(e,name){
   },450);
 }
 function subDragMove(e){
-  const d=window._subDrag;if(!d.active||!d.name)return;
+  const d=window._subDrag;if(!d.name)return;
+  if(!d.active){clearTimeout(d.timer);return}
   if(e.cancelable)e.preventDefault();
   const pt=e.touches&&e.touches[0]?e.touches[0]:e;
   if(!pt)return;
