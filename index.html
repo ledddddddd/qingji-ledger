@@ -175,6 +175,8 @@ body.theme-dark .year-chip.on{color:#A9C4FF}
 .amt-input span{font-size:26px;font-weight:600;color:var(--text-2)}
 .amt-input input{border:none;outline:none;font-size:38px;font-weight:700;width:100%;color:var(--text);background:transparent;letter-spacing:-1px}
 .field-label{font-size:12px;color:var(--text-2);margin:14px 0 8px;font-weight:600}
+.cat-label-row{display:flex;align-items:center;justify-content:space-between}
+.cat-edit-btn{font-size:11px;color:var(--primary);border:1px solid var(--primary);border-radius:8px;padding:3px 10px;cursor:pointer;font-weight:600}
 .cat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
 .cat-item{text-align:center;cursor:pointer;padding:6px 0;border-radius:10px;position:relative}
 .cat-item.sel{background:var(--primary-soft)}
@@ -1240,7 +1242,7 @@ function openSheet(type,preCat,prefill,editId){
   $('sheet').innerHTML=`<div class="sheet-head"><b>${eid?'编辑账单':'记一笔'}</b><span class="icon-btn" onclick="closeSheet()">${icon('x',16)}</span></div><div class="sheet-body">${seg}
     <div class="amt-input"><span>¥</span><input id="amt" type="number" inputmode="decimal" placeholder="0.00" value="${amtVal}" autofocus></div>
     <div class="quick-amt" id="quickAmt">${S.settings.quickAmounts.map(v=>`<span onclick="fillAmt(${v})">${v}</span>`).join('')}<span class="qa-edit" onclick="editQuickAmounts()">＋设置</span></div>
-    <div class="field-label" id="catLabel">选择分类</div><div class="cat-grid" id="catGrid"></div>
+    <div class="field-label cat-label-row" id="catLabel">选择分类<span class="cat-edit-btn" id="catEditBtn" onclick="toggleCatEdit()">编辑</span></div><div class="cat-grid" id="catGrid"></div>
     <div class="field-label" id="subLabel">二级分类</div><div class="subcats" id="subGrid"></div>
     <div class="field-label">账户与备注</div><div class="input-row"><select id="acct" onchange="acctChange()">${accountOptions(t,f&&f.account)}</select><input id="note" placeholder="备注（可选）" value="${noteVal}"></div>
     <div class="field-label">日期（默认今天，可补记）</div>
@@ -1278,8 +1280,10 @@ window._catEdit=false;window._lpTimer=null;window._lpFired=false;
 function lpStart(){clearTimeout(window._lpTimer);window._lpFired=false;window._lpTimer=setTimeout(function(){window._lpTimer=null;window._lpFired=true;window._catEdit=true;drawCat()},480)}
 function lpEnd(){if(window._lpTimer){clearTimeout(window._lpTimer);window._lpTimer=null}}
 function exitCatEdit(){window._catEdit=false;drawCat()}
+function toggleCatEdit(){window._catEdit=!window._catEdit;drawCat()}
 function drawCat(){
   const t=window._sheetType,ed=!!window._catEdit,cats=CAT[t];
+  const eb=document.getElementById('catEditBtn');if(eb)eb.textContent=ed?'完成':'编辑';
   if(cats.length&&!cats.some(c=>c.n===window._selCat))window._selCat=cats[0].n;
   const minus=(fn,name)=>ed?`<span class="cat-minus" onclick="event.stopPropagation();${fn}('${name}')">−</span>`:'';
   /* Long-press handler lives only on the icon; the label stays selectable */
@@ -1309,7 +1313,7 @@ function unbindDragDoc(moveFn,endFn){
   document.removeEventListener('touchend',endFn);
   document.removeEventListener('touchcancel',endFn);
 }
-/* Long-press icon: enters edit mode + enables drag-reorder without entering edit mode first */
+/* Long-press icon: drag-reorder only; editing is toggled via the dedicated button */
 window._catDrag={name:null,timer:null,active:false,moved:false};
 function catDragStart(e,name){
   if(e.target&&e.target.closest&&e.target.closest('.cat-minus'))return;
@@ -1358,7 +1362,7 @@ function catDragEnd(){
       if(arr.length===CAT[t].length)CAT[t].splice(0,CAT[t].length,arr[0],...arr.slice(1));syncCats();
     }
     toast('分类顺序已调整');
-  }else{window._catEdit=true}
+  }
   window._lpFired=true;setTimeout(function(){window._lpFired=false},100);
   drawCat();
 }
@@ -1417,7 +1421,7 @@ function subDragEnd(){
       }
     }
     toast('二级分类顺序已调整');
-  }else{window._catEdit=true}
+  }
   window._lpFired=true;setTimeout(function(){window._lpFired=false},100);
   drawCat();
 }
@@ -1427,17 +1431,19 @@ function delCat(n){
   const t=window._sheetType;
   if(CAT[t].length<=1){toast('至少保留一个分类');return}
   const i=CAT[t].findIndex(c=>c.n===n);if(i<0)return;
+  pushUndo();
   CAT[t].splice(i,1);
   if(window._selCat===n){window._selCat=CAT[t][0].n;window._selSub=null}
-  syncCats();drawCat();
+  syncCats();drawCat();toast('已删除分类「'+n+'」',true);
 }
 function delSub(n){
   const t=window._sheetType,c=CAT[t].find(x=>x.n===window._selCat);if(!c)return;
   if(c.subs.length<=1){toast('至少保留一个二级分类');return}
   const i=c.subs.indexOf(n);if(i<0)return;
+  pushUndo();
   c.subs.splice(i,1);
   if(window._selSub===n)window._selSub=null;
-  syncCats();drawCat();
+  syncCats();drawCat();toast('已删除二级分类「'+n+'」',true);
 }
 function openAddCat(){
   openSheet2(`<div class="sheet-head"><b>新增分类</b><span class="icon-btn" onclick="closeSheet2()">${icon('x',16)}</span></div><div class="sheet-body">
@@ -1685,6 +1691,7 @@ function doUndo(){
   try{
     S=JSON.parse(undoSnap);normalize();save();undoSnap=null;renderAll();
     if($('sheet').classList.contains('open')&&$('sheet').innerHTML.indexOf('记账模板')>=0)openTemplates();
+    if($('sheet').classList.contains('open')&&$('catGrid'))drawCat();
     if($('delValue'))renderDelDay();
     toast('已撤销');
   }catch(e){toast('撤销失败')}
