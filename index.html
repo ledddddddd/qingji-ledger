@@ -21,12 +21,12 @@
   --shadow:0 6px 24px rgba(30,45,80,.08);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#E8EAF0;color:var(--text);display:flex;justify-content:center;align-items:center;min-height:100vh;padding:24px}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#E8EAF0;color:var(--text);display:flex;justify-content:center;align-items:center;min-height:100vh;padding:24px;overscroll-behavior-y:none}
 .stage{width:390px;height:844px;max-height:94vh}
 .phone{position:relative;width:100%;height:100%;background:var(--bg);border-radius:46px;overflow:hidden;box-shadow:0 24px 70px rgba(20,30,60,.28);border:8px solid #1E2330}
 .statusbar{position:absolute;top:0;left:0;right:0;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-size:13px;font-weight:600;color:var(--text);z-index:5;background:transparent}
 .statusbar .sb-right{display:flex;align-items:center;gap:6px}
-.screens{position:absolute;top:44px;bottom:66px;left:0;right:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.screens{position:absolute;top:44px;bottom:66px;left:0;right:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior-y:contain}
 .screens::-webkit-scrollbar{display:none}
 .screen{display:none;padding:8px 18px 110px;min-height:100%}
 .screen.active{display:block}
@@ -115,6 +115,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Micr
 .acct-sub .as-bal{font-size:16px;font-weight:700;white-space:nowrap}
 .acct-sub .as-bal.neg{color:var(--expense)}
 .acct-sub .as-info{font-size:11px;color:var(--text-3);line-height:1.5;word-break:break-all}
+.acct-sub .as-mtime{margin-left:auto;font-size:10px;color:var(--text-3);white-space:nowrap}
 .acct-fixed{flex:0 0 100%;padding-left:50px;font-size:11px;color:var(--text-3);line-height:1.5;margin-top:-4px;word-break:break-all}
 .set-row{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--border);cursor:pointer}
 .set-row:last-child{border-bottom:none}
@@ -425,6 +426,8 @@ function catIconFor(name){
 function syncCats(){S.cats={expense:CAT.expense,income:CAT.income};rebuildCATMAP();save()}
 const ACC_ICON={cash:'cash',bank:'card',wechat:'wechat',alipay:'alipay',fund:'trend',credit:'card'};
 const TYPE_LABELS={cash:'现金',bank:'储蓄卡',wechat:'微信',alipay:'支付宝',fund:'基金',credit:'信用卡'};
+function touchAcct(a){if(a&&typeof a==='object')a.mtime=Date.now()}
+function fmtStamp(ts){if(!ts)return '';const d=new Date(ts);if(isNaN(d.getTime()))return '';const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())}
 function typeLabel(t){return TYPE_LABELS[t]||t||''}
 function isLocked(a){return (a.type==='bank'||a.type==='alipay')&&a.deposit==='fixed'}
 /* Pick the most fitting icon for an account from its type/name */
@@ -701,6 +704,7 @@ function normalize(){
     if(a&&a.type==='yuebao')a.type='alipay';
     if(a&&(a.balance==null||isNaN(Number(a.balance))))a.balance=0;
     if(a&&!a.id)a.id=uid();
+    if(a&&a.mtime==null)a.mtime=Date.now();
   });
   /* Migrate legacy name-based account references to accountId */
   const byName={};S.accounts.forEach(a=>{if(a&&a.name&&!byName[a.name])byName[a.name]=a.id});
@@ -1060,7 +1064,7 @@ function renderAssets(){
   <div class="page-head"><div class="page-title">资产</div><div class="icon-btn" onclick="go('settings')">${icon('gear',18)}</div></div>
   <div class="card net-card"><div class="net-label">净资产（含未结清借出/借入）</div><div class="net-big" style="color:${net<0?'var(--expense)':'var(--text)'};font-size:${amtSize(net,34,14,296)}px">${fmt(net)}</div><div class="net-row"><div><span>总资产 = ${fmt(totalAsset+loanOut)}</span><strong style="color:var(--income);font-size:${amtSize(totalAsset,14,8,112)}px">账户 ${fmt(totalAsset)}</strong><small style="color:var(--income)">＋ 借出 ${fmt(loanOut)}</small></div><div><span>总负债 = ${fmt(totalDebt+loanIn)}</span><strong style="color:var(--expense);font-size:${amtSize(totalDebt,14,8,112)}px">账户 ${fmt(totalDebt)}</strong><small style="color:var(--expense)">＋ 借入 ${fmt(loanIn)}</small></div></div></div>
   <div class="card"><div class="section-title" style="margin:0 0 6px">我的账户 <span class="more" onclick="openAcct()">＋ 新增</span></div>
-    <div id="acctList">${S.accounts.map((a,idx)=>`<div class="acct" data-id="${a.id}" onclick="openAcct('${a.id}')" ontouchstart="acctDragStart(event,'${a.id}')" ontouchmove="acctDragMove(event)" ontouchend="acctDragEnd(event)" ontouchcancel="acctDragEnd(event)"><div class="acct-ic" style="background:${a.balance<0?'#FDECEC':'#EAF1FF'}">${icon(acctIconName(a),19,a.balance<0?'#EB5757':'#3B6FE0')}</div><div class="acct-main"><b>${esc(a.name)}${isSubType(a.type)?`<span class="acct-tag ${a.deposit==='fixed'?'fixed':''}">${depositLabel(a.type,a.deposit||'demand')}</span>`:''}</b></div><span class="acct-edit" onclick="event.stopPropagation();moveAcct('${a.id}',-1)" style="opacity:${idx===0 ? .3 : 1}">${icon('chevL',13)}</span><span class="acct-edit" onclick="event.stopPropagation();moveAcct('${a.id}',1)" style="opacity:${idx===S.accounts.length-1 ? .3 : 1}">${icon('chevR',13)}</span><span class="acct-edit">${icon('edit',15)}</span><div class="acct-sub"><span class="as-bal ${a.balance<0?'neg':''}" style="font-size:${amtSize(a.balance,16,11,260)}px">${fmt(a.balance)}</span><span class="as-info">${typeLabel(a.type)}</span></div>${a.deposit==='fixed'&&a.type==='bank'?`<div class="acct-fixed">${a.years||'?'}年 · 存入 ${a.startDate} · 到期 ${a.endDate||'—'}</div>${dueInfo(a)&&dueInfo(a).text?`<div class="acct-fixed" style="margin-top:0;color:${dueInfo(a).level==='over'?'var(--expense)':'var(--warning)'}">${dueInfo(a).text}</div>`:''}`:''}</div>`).join('')}</div>
+    <div id="acctList">${S.accounts.map((a,idx)=>`<div class="acct" data-id="${a.id}" onclick="openAcct('${a.id}')" ontouchstart="acctDragStart(event,'${a.id}')" ontouchmove="acctDragMove(event)" ontouchend="acctDragEnd(event)" ontouchcancel="acctDragEnd(event)"><div class="acct-ic" style="background:${a.balance<0?'#FDECEC':'#EAF1FF'}">${icon(acctIconName(a),19,a.balance<0?'#EB5757':'#3B6FE0')}</div><div class="acct-main"><b>${esc(a.name)}${isSubType(a.type)?`<span class="acct-tag ${a.deposit==='fixed'?'fixed':''}">${depositLabel(a.type,a.deposit||'demand')}</span>`:''}</b></div><span class="acct-edit" onclick="event.stopPropagation();moveAcct('${a.id}',-1)" style="opacity:${idx===0 ? .3 : 1}">${icon('chevL',13)}</span><span class="acct-edit" onclick="event.stopPropagation();moveAcct('${a.id}',1)" style="opacity:${idx===S.accounts.length-1 ? .3 : 1}">${icon('chevR',13)}</span><span class="acct-edit">${icon('edit',15)}</span><div class="acct-sub"><span class="as-bal ${a.balance<0?'neg':''}" style="font-size:${amtSize(a.balance,16,11,260)}px">${fmt(a.balance)}</span><span class="as-info">${typeLabel(a.type)}</span>${!(a.type==='bank'&&a.deposit==='fixed')&&a.mtime?`<span class="as-mtime">${fmtStamp(a.mtime)}</span>`:''}</div>${a.deposit==='fixed'&&a.type==='bank'?`<div class="acct-fixed">${a.years||'?'}年 · 存入 ${a.startDate} · 到期 ${a.endDate||'—'}</div>${dueInfo(a)&&dueInfo(a).text?`<div class="acct-fixed" style="margin-top:0;color:${dueInfo(a).level==='over'?'var(--expense)':'var(--warning)'}">${dueInfo(a).text}</div>`:''}`:''}</div>`).join('')}</div>
     <div class="tip">点账户编辑；用 ‹ › 或长按拖动调整顺序</div>
     <div class="input-row" style="margin-top:12px"><button class="btn-ghost" style="flex:1" onclick="openAcctSum()">${icon('chart',16)}　总额</button><button class="btn-primary" style="flex:1;margin-top:0" onclick="openTransfer()">${icon('transfer',16,'#fff')}　转账</button></div>
   </div>
@@ -1234,7 +1238,7 @@ function delDayTxns(v){
   const list=S.txns.filter(t=>t.date.startsWith(v));
   list.forEach(t=>{
     const acc=acctOf(t);
-    if(acc)acc.balance+=(t.type==='income'?-Number(t.amount):Number(t.amount));
+    if(acc){acc.balance+=(t.type==='income'?-Number(t.amount):Number(t.amount));touchAcct(acc)}
   });
   S.txns=S.txns.filter(t=>!t.date.startsWith(v));
   window._delConfirm=false;save();renderAll();renderDelDay();toast('已删除 '+delRangeLabel()+' 的 '+list.length+' 笔账单',true);
@@ -1310,14 +1314,14 @@ function saveLoan(id){
     const l=S.loans.find(x=>x.id===id);if(!l){toast('记录不存在');return}
     if(l.settled){toast('已结清的记录请先取消结清再编辑');return}
     const oldAcc=S.accounts.find(a=>a.id===l.accountId);
-    if(oldAcc)oldAcc.balance=Number((oldAcc.balance+(l.type==='in'?-l.amount:l.amount)).toFixed(2));
-    acc.balance=Number((acc.balance+(window._lnType==='in'?amount:-amount)).toFixed(2));
+    if(oldAcc){oldAcc.balance=Number((oldAcc.balance+(l.type==='in'?-l.amount:l.amount)).toFixed(2));touchAcct(oldAcc)}
+    acc.balance=Number((acc.balance+(window._lnType==='in'?amount:-amount)).toFixed(2));touchAcct(acc);
     l.type=window._lnType;l.person=person;l.amount=amount;l.date=date;l.accountId=acc.id;l.accountName=acc.name;
     save();closeSheet();renderAll();toast('已更新，余额已同步');
     return;
   }
   S.loans.push({id:uid(),type:window._lnType,person,amount,date,settled:false,accountId:acc.id,accountName:acc.name});
-  acc.balance=Number((acc.balance+(window._lnType==='in'?amount:-amount)).toFixed(2));
+  acc.balance=Number((acc.balance+(window._lnType==='in'?amount:-amount)).toFixed(2));touchAcct(acc);
   save();closeSheet();renderAll();toast('已记录，账户余额已同步');
 }
 function toggleLoan(id){
@@ -1339,14 +1343,14 @@ function confirmSettle(id){
   const l=(S.loans||[]).find(x=>x.id===id);if(!l)return;
   if(l.settled){toast('该借出/借入已结清，不能重复结清');return}
   const acc=S.accounts.find(a=>a.id===$('setAcct').value);if(!acc){toast('请选择账户');return}
-  acc.balance=Number((acc.balance+(l.type==='out'?l.amount:-l.amount)).toFixed(2));
+  acc.balance=Number((acc.balance+(l.type==='out'?l.amount:-l.amount)).toFixed(2));touchAcct(acc);
   l.settled=true;l.settleAccountId=acc.id;l.settleAccountName=acc.name;
   save();closeSheet();renderAll();toast('已结清，'+acc.name+' 余额已同步');
 }
 function cancelSettle(id){
   const l=(S.loans||[]).find(x=>x.id===id);if(!l)return;
   const acc=S.accounts.find(a=>a.id===(l.settleAccountId||l.accountId));
-  if(acc){const delta=l.type==='out'?l.amount:-l.amount;acc.balance=Number((acc.balance-delta).toFixed(2))}
+  if(acc){const delta=l.type==='out'?l.amount:-l.amount;acc.balance=Number((acc.balance-delta).toFixed(2));touchAcct(acc)}
   l.settled=false;l.settleAccountId=null;l.settleAccountName=null;
   save();renderAll();toast('已取消结清，余额已回滚');
 }
@@ -1356,10 +1360,10 @@ function delLoan(id){
   /* Roll back both the original account and, if settled, the settlement account */
   const delta=l.type==='out'?l.amount:-l.amount;
   const orig=S.accounts.find(a=>a.id===l.accountId);
-  if(orig)orig.balance=Number((orig.balance+delta).toFixed(2));
+  if(orig){orig.balance=Number((orig.balance+delta).toFixed(2));touchAcct(orig)}
   if(l.settled){
     const settle=S.accounts.find(a=>a.id===(l.settleAccountId||l.accountId));
-    if(settle)settle.balance=Number((settle.balance-delta).toFixed(2));
+    if(settle){settle.balance=Number((settle.balance-delta).toFixed(2));touchAcct(settle)}
   }
   S.loans=S.loans.filter(x=>x.id!==id);save();renderAll();toast('已删除，余额已回滚',true);
 }
@@ -1564,15 +1568,15 @@ function saveTxn(){
     const old=S.txns.find(x=>x.id===eid);
     if(!old){toast('账单不存在');return}
     const oldAcc=acctOf(old);
-    if(oldAcc)oldAcc.balance+=(old.type==='income'?-Number(old.amount):Number(old.amount));
+    if(oldAcc){oldAcc.balance+=(old.type==='income'?-Number(old.amount):Number(old.amount));touchAcct(oldAcc)}
     Object.assign(old,{type:t,amount:amt,category:window._selCat,sub,account:accObj.name,accountId:accId,note,date:d});
     if(d.slice(0,7)!==S.viewMonth)S.viewMonth=d.slice(0,7);
-    accObj.balance+=(t==='income'?amt:-amt);
+    accObj.balance+=(t==='income'?amt:-amt);touchAcct(accObj);
     window._editId='';save();closeSheet();renderAll();toast('已修改 '+fmt(amt));
     return;
   }
   S.txns.unshift({id:uid(),type:t,amount:amt,category:window._selCat,sub,account:accObj.name,accountId:accId,note,date:d,time:nowHM()});
-  accObj.balance+= (t==='income'?amt:-amt);
+  accObj.balance+= (t==='income'?amt:-amt);touchAcct(accObj);
   if(d.slice(0,7)!==S.viewMonth)S.viewMonth=d.slice(0,7);
   save();closeSheet();renderAll();toast('已记录 '+fmt(amt));
 }
@@ -1619,7 +1623,7 @@ function copyTxn(id){
   if(t.type==='expense'&&acc&&isLocked(acc)){toast((acc.type==='alipay'?'余额宝攒着':'定期')+'账户不支持支出，无法复制这笔支出');return}
   const d=todayStr();
   S.txns.unshift(Object.assign({},t,{id:uid(),date:d,time:nowHM()}));
-  if(acc)acc.balance+=(t.type==='income'?Number(t.amount):-Number(t.amount));
+  if(acc){acc.balance+=(t.type==='income'?Number(t.amount):-Number(t.amount));touchAcct(acc)}
   if(d.slice(0,7)!==S.viewMonth)S.viewMonth=d.slice(0,7);
   save();closeSheet();go('home');toast('已复制到今天（金额/分类同原账单）');
 }
@@ -1628,7 +1632,7 @@ function delTxn(id){
   pushUndo();
   // 直接删除，不用 confirm（预览 iframe 可能禁用弹窗）
   const acc=acctOf(t);
-  if(acc)acc.balance+=(t.type==='income'?-Number(t.amount):Number(t.amount));
+  if(acc){acc.balance+=(t.type==='income'?-Number(t.amount):Number(t.amount));touchAcct(acc)}
   S.txns=S.txns.filter(x=>x.id!==id);save();renderAll();toast('已删除账单',true);
 }
 function openBudget(){
@@ -1736,12 +1740,12 @@ function saveAcct(id){
     if(!a){toast('账户不存在');return}
     if(S.accounts.some(x=>x.id!==id&&acctKey(x)===key)){toast('同名同类型同存款的账户已存在');return}
     const oldName=a.name;
-    Object.assign(a,{name,type,balance:bal},extra);
+    Object.assign(a,{name,type,balance:bal},extra);touchAcct(a);
     if(oldName!==name)renameAccountRefs(id,oldName,name);
   }
   else{
     if(S.accounts.some(x=>acctKey(x)===key)){toast('同名同类型同存款的账户已存在');return}
-    S.accounts.unshift(Object.assign({id:uid(),name,type,balance:bal},extra));
+    S.accounts.unshift(Object.assign({id:uid(),name,type,balance:bal,mtime:Date.now()},extra));
   }
   save();closeSheet();renderAll();toast(id?'账户已更新':'账户已添加');
 }
@@ -1766,7 +1770,7 @@ function saveAdjust(){
   const a=S.accounts.find(x=>x.id===$('adAcct').value),delta=calcExpr($('adDelta').value),note=$('adNote').value.trim();
   if(!a){toast('请选择账户');return}
   if(delta===null||delta===0){toast('请输入调整金额');return}
-  a.balance=Number((a.balance+delta).toFixed(2));
+  a.balance=Number((a.balance+delta).toFixed(2));touchAcct(a);
   S.assetLogs=S.assetLogs||[];
   S.assetLogs.push({date:todayStr(),accountId:a.id,name:a.name,delta,note});
   save();closeSheet();renderAll();toast('余额已调整 '+(delta>=0?'+':'')+fmt(delta));
@@ -1784,7 +1788,7 @@ function saveTransfer(){
   if(!f||!t||f===t){toast('请选择不同账户');return}
   if(!isFinite(amt)||amt<=0){toast('请输入金额');return}
   if(f.balance-amt<0){toast('转出账户余额不足');return}
-  f.balance-=amt;t.balance+=amt;save();closeSheet();renderAll();toast('转账成功 '+fmt(amt));
+  f.balance-=amt;t.balance+=amt;touchAcct(f);touchAcct(t);save();closeSheet();renderAll();toast('转账成功 '+fmt(amt));
 }
 function closeSheet(){$('sheet').classList.remove('open');$('mask').classList.remove('show')}
 let undoSnap=null;
