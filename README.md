@@ -4,7 +4,7 @@
 
 ## 如何使用
 
-1. **打开网页**：用手机浏览器打开 [https://ledddddddd.github.io/MoneyMem-Led/](https://ledddddddd.github.io/qingji-ledger/)，即可直接使用。
+1. **打开网页**：用手机浏览器打开 [https://ledddddddd.github.io/MoneyMem-Led/](https://ledddddddd.github.io/Money-Mem-Led/)，即可直接使用。
 2. **添加到桌面**：在浏览器菜单中选择「添加到主屏幕 / 添加到桌面」，之后从桌面图标点开即可全屏使用，跟普通 App 一样。
 3. **开始记账**：点底部中间的「＋」记一笔，选支出 / 收入、金额、分类、账户和日期。首次打开带示例数据，可在「设置 → 删除账单」清空后记自己的账。
 4. **定期备份**：数据保存在浏览器本地，换手机、换浏览器或清理浏览器数据会丢失。请定期到「设置 → 导出与备份」导出 JSON 保存；换设备时可用「恢复备份」导入。
