@@ -1811,7 +1811,13 @@ $('fab').addEventListener('click',()=>openSheet('expense'));
 window._refreshAt=refreshStamp();
 renderAll();
 setTimeout(function(){toast('最近一次刷新 '+window._refreshAt)},300);
-setTimeout(function(){var sp=$('splash');if(sp)sp.classList.add('hide')},1100);
+(function(){
+  var sp=$('splash');if(!sp)return;
+  var shown=false;try{shown=sessionStorage.getItem('mmSplash')==='1'}catch(e){}
+  if(shown){sp.style.display='none';return}
+  try{sessionStorage.setItem('mmSplash','1')}catch(e){}
+  setTimeout(function(){sp.classList.add('hide')},1100);
+})();
 </script>
 </body>
 </html>
