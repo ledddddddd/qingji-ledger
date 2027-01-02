@@ -491,8 +491,9 @@ function downloadText(name,text,mime){
 }
 function buildCSV(){
   const head=['日期','类型','分类','二级分类','账户','备注','金额'];
-  const rows=S.txns.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(t=>[t.date,t.type==='income'?'收入':'支出',t.category,t.sub||'',t.account,(t.note||'').replace(/"/g,'""'),(t.type==='income'?'':'-')+Number(t.amount).toFixed(2)]);
-  return '\uFEFF'+[head,...rows].map(r=>r.map(c=>`"${c}"`).join(',')).join('\n');
+  const csvCell=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const rows=S.txns.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(t=>[t.date,t.type==='income'?'收入':'支出',t.category,t.sub||'',t.account,t.note||'',(t.type==='income'?'':'-')+Number(t.amount).toFixed(2)]);
+  return '\uFEFF'+[head,...rows].map(r=>r.map(csvCell).join(',')).join('\n');
 }
 function buildJSON(){
   const payload={exportedAt:new Date().toISOString(),version:1,data:S};
@@ -547,7 +548,7 @@ function openExport(){
     <button class="btn-ghost" style="width:100%;margin-top:10px" onclick="openExportSheet('json')">导出完整备份 JSON（含账户/预算/借出）</button>
     <button class="btn-ghost" style="width:100%;margin-top:10px" onclick="$('importFile').click()">从 JSON 备份恢复</button>
     <input id="importFile" type="file" accept="application/json,.json" style="display:none" onchange="importJSON(event)">
-    <div class="tip">CSV 适合查看分析；JSON 适合完整备份与恢复。恢复会覆盖当前全部数据。</div>
+    <div class="tip">CSV 适合查看分析；JSON 适合完整备份与恢复。恢复前会先确认，覆盖前自动留存「撤销」快照。</div>
   </div>`;
   $('mask').classList.add('show');requestAnimationFrame(()=>$('sheet').classList.add('open'));
 }
@@ -558,15 +559,37 @@ function importJSON(ev){
     const reader=new FileReader();
     reader.onload=()=>{
       try{
-        const obj=JSON.parse(reader.result);const d=(obj&&obj.data)||obj;
+        const obj=JSON.parse(reader.result);
+        if(obj&&typeof obj==='object'&&obj.version&&Number(obj.version)>1){toast('备份版本过新，请先更新应用');return}
+        const d=(obj&&obj.data)||obj;
         if(!d||typeof d!=='object'||!Array.isArray(d.txns)||!Array.isArray(d.accounts))throw 0;
-        S=d;normalize();applyTheme();
-        save();closeSheet();tab='home';go('home');toast('备份已恢复');
+        window._pendingImport=d;
+        const when=obj&&obj.exportedAt?String(obj.exportedAt).slice(0,10):'未知';
+        $('sheet').innerHTML=`<div class="sheet-head"><b>确认恢复备份</b><span class="icon-btn" onclick="cancelImport()">${icon('x',16)}</span></div><div class="sheet-body">
+          <div class="tip" style="margin:0 0 10px">备份时间：${esc(when)} · ${d.txns.length} 笔账单 · ${d.accounts.length} 个账户</div>
+          <div class="tip" style="margin:0 0 10px;color:var(--expense)">恢复将覆盖当前全部数据（当前 ${S.txns.length} 笔账单、${S.accounts.length} 个账户）。覆盖前已自动留存「撤销」快照，恢复后立即点「撤销」可回到当前状态。</div>
+          <button class="btn-primary" onclick="confirmImport()">确认恢复（覆盖当前数据）</button>
+          <button class="btn-ghost" style="width:100%;margin-top:10px" onclick="cancelImport()">取消</button>
+        </div>`;
       }catch(e){toast('备份格式不正确')}
     };
     reader.onerror=function(){toast('读取文件失败')};
     reader.readAsText(f);
   }catch(e){toast('导入失败')}
+}
+function confirmImport(){
+  const d=window._pendingImport;
+  if(!d||!Array.isArray(d.txns)||!Array.isArray(d.accounts)){toast('没有待恢复的备份');return}
+  pushUndo();
+  S=d;normalize();applyTheme();
+  S.viewMonth=ym(new Date());
+  window._pendingImport=null;
+  save();closeSheet();tab='home';go('home');toast('备份已恢复，点「撤销」可回到恢复前');
+}
+function cancelImport(){
+  window._pendingImport=null;
+  $('importFile')&&($('importFile').value='');
+  openExport();
 }
 function pctAllocate(arr,total){
   if(!arr.length||!total)return [];
@@ -628,7 +651,14 @@ function seed(){
 }
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){S=seed()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){
+  try{
+    localStorage.setItem(KEY,JSON.stringify(S));
+    window._storeBad=false;
+  }catch(e){
+    if(!window._storeBad){window._storeBad=true;toast('存储不可用，数据仅保存在当前页面，请尽快导出 JSON 备份')}
+  }
+}
 function normalize(){
   if(!S||typeof S!=='object'||Array.isArray(S))S={};
   if(!Array.isArray(S.txns))S.txns=[];
@@ -700,6 +730,7 @@ function yearOpts(sel){
   const cur=new Date().getFullYear(),ys=[];
   for(let y=cur+2;y>=minYear();y--)ys.push(y);
   const v=sel||S.viewMonth.slice(0,4);
+  if(Number(v)<minYear()&&Number(v)>0)ys.unshift(Number(v));
   return ys.map(y=>`<option value="${y}" ${y==v?'selected':''}>${y}年</option>`).join('');
 }
 function monthOpts(sel){const s=sel||S.viewMonth.slice(5);return Array.from({length:12},(_,i)=>i+1).map(m=>`<option value="${m}" ${m==Number(s)?'selected':''}>${m}月</option>`).join('')}
@@ -1306,7 +1337,7 @@ function openSettle(id){
 }
 function confirmSettle(id){
   const l=(S.loans||[]).find(x=>x.id===id);if(!l)return;
-  if(l.settled)return;
+  if(l.settled){toast('该借出/借入已结清，不能重复结清');return}
   const acc=S.accounts.find(a=>a.id===$('setAcct').value);if(!acc){toast('请选择账户');return}
   acc.balance=Number((acc.balance+(l.type==='out'?l.amount:-l.amount)).toFixed(2));
   l.settled=true;l.settleAccountId=acc.id;l.settleAccountName=acc.name;
@@ -1322,10 +1353,13 @@ function cancelSettle(id){
 function delLoan(id){
   const l=(S.loans||[]).find(x=>x.id===id);if(!l)return;
   pushUndo();
-  const acc=S.accounts.find(a=>a.id===(l.settled?(l.settleAccountId||l.accountId):l.accountId));
-  if(acc){
-    const delta=l.type==='out'?l.amount:-l.amount;
-    acc.balance=Number((acc.balance+(l.settled?-delta:delta)).toFixed(2));
+  /* Roll back both the original account and, if settled, the settlement account */
+  const delta=l.type==='out'?l.amount:-l.amount;
+  const orig=S.accounts.find(a=>a.id===l.accountId);
+  if(orig)orig.balance=Number((orig.balance+delta).toFixed(2));
+  if(l.settled){
+    const settle=S.accounts.find(a=>a.id===(l.settleAccountId||l.accountId));
+    if(settle)settle.balance=Number((settle.balance-delta).toFixed(2));
   }
   S.loans=S.loans.filter(x=>x.id!==id);save();renderAll();toast('已删除，余额已回滚',true);
 }
@@ -1581,9 +1615,10 @@ function useTemplate(id){
 }
 function copyTxn(id){
   const t=S.txns.find(x=>x.id===id);if(!t)return;
+  const acc=acctOf(t);
+  if(t.type==='expense'&&acc&&isLocked(acc)){toast((acc.type==='alipay'?'余额宝攒着':'定期')+'账户不支持支出，无法复制这笔支出');return}
   const d=todayStr();
   S.txns.unshift(Object.assign({},t,{id:uid(),date:d,time:nowHM()}));
-  const acc=acctOf(t);
   if(acc)acc.balance+=(t.type==='income'?Number(t.amount):-Number(t.amount));
   if(d.slice(0,7)!==S.viewMonth)S.viewMonth=d.slice(0,7);
   save();closeSheet();go('home');toast('已复制到今天（金额/分类同原账单）');
@@ -1757,7 +1792,7 @@ function pushUndo(){undoSnap=JSON.stringify(S)}
 function doUndo(){
   if(!undoSnap){toast('没有可撤销的操作');return}
   try{
-    S=JSON.parse(undoSnap);normalize();save();undoSnap=null;renderAll();
+    S=JSON.parse(undoSnap);normalize();applyTheme();save();undoSnap=null;renderAll();
     if($('sheet').classList.contains('open')&&$('sheet').innerHTML.indexOf('记账模板')>=0)openTemplates();
     if($('sheet').classList.contains('open')&&$('catGrid'))drawCat();
     if($('delValue'))renderDelDay();
