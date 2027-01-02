@@ -1,6 +1,6 @@
 {
-  "name": "轻记 · 个人记账",
-  "short_name": "轻记",
+  "name": "MoneyMem",
+  "short_name": "MoneyMem",
   "description": "快速记账、预算统计、多账户资产负债",
   "start_url": "./index.html",
   "scope": "./",

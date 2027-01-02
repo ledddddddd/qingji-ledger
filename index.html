@@ -70,7 +70,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Micr
 .calc-row:last-child{border-bottom:none}
 .calc-ck{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--border);flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff}
 .calc-ck.on{background:var(--primary);border-color:var(--primary)}
-.calc-row .calc-name{flex:1;min-width:0;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calc-row .calc-name{flex:1;min-width:0;font-size:13px;font-weight:600;line-height:1.4;word-break:break-all}
 .calc-row .calc-bal{font-size:13px;font-weight:700;white-space:nowrap}
 .calc-row .calc-bal.neg{color:var(--expense)}
 .calc-total{display:flex;align-items:center;justify-content:space-between;background:var(--primary-soft);border-radius:12px;padding:12px 14px;margin:10px 0;font-size:12px;color:var(--text-2)}
@@ -212,6 +212,11 @@ body.theme-dark .cat-mv span,body.theme-dark .sub-mv{color:#A9C4FF}
 .btn-ghost{border:none;background:#F2F4F8;color:var(--text-2);font-size:13px;padding:10px 14px;border-radius:11px;cursor:pointer;font-weight:600}
 .toast{position:absolute;bottom:150px;left:50%;transform:translateX(-50%) translateY(10px);background:rgba(26,34,51,.92);color:#fff;font-size:13px;padding:10px 18px;border-radius:20px;opacity:0;pointer-events:none;transition:all .25s;z-index:20;white-space:nowrap}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+.splash{position:absolute;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .45s ease}
+.splash.hide{opacity:0;pointer-events:none}
+.splash img{width:96px;height:96px;border-radius:24px;box-shadow:0 12px 32px rgba(30,45,80,.16)}
+.splash-name{font-size:24px;font-weight:800;letter-spacing:.6px;color:var(--text);margin-top:8px}
+.splash-by{font-size:12px;color:var(--text-3);letter-spacing:.5px}
 .empty{text-align:center;color:var(--text-3);font-size:13px;padding:30px 0}
 .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .cal-title{font-size:15px;font-weight:700}
@@ -313,6 +318,7 @@ body.app-mode .toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
   <div class="sheet-mask" id="mask2"></div>
   <div class="sheet" id="sheet2"></div>
   <div class="toast" id="toast"></div>
+  <div class="splash" id="splash"><img src="icon-red-192.png" alt=""><div class="splash-name">MoneyMem</div><div class="splash-by">By Led</div></div>
 </div></div>
 
 <script>
@@ -1025,7 +1031,7 @@ function renderAssets(){
   <div class="card"><div class="section-title" style="margin:0 0 6px">我的账户 <span class="more" onclick="openAcct()">＋ 新增</span></div>
     <div id="acctList">${S.accounts.map((a,idx)=>`<div class="acct" data-id="${a.id}" onclick="openAcct('${a.id}')" ontouchstart="acctDragStart(event,'${a.id}')" ontouchmove="acctDragMove(event)" ontouchend="acctDragEnd(event)" ontouchcancel="acctDragEnd(event)"><div class="acct-ic" style="background:${a.balance<0?'#FDECEC':'#EAF1FF'}">${icon(acctIconName(a),19,a.balance<0?'#EB5757':'#3B6FE0')}</div><div class="acct-main"><b>${esc(a.name)}${isSubType(a.type)?`<span class="acct-tag ${a.deposit==='fixed'?'fixed':''}">${depositLabel(a.type,a.deposit||'demand')}</span>`:''}</b></div><span class="acct-edit" onclick="event.stopPropagation();moveAcct('${a.id}',-1)" style="opacity:${idx===0 ? .3 : 1}">${icon('chevL',13)}</span><span class="acct-edit" onclick="event.stopPropagation();moveAcct('${a.id}',1)" style="opacity:${idx===S.accounts.length-1 ? .3 : 1}">${icon('chevR',13)}</span><span class="acct-edit">${icon('edit',15)}</span><div class="acct-sub"><span class="as-bal ${a.balance<0?'neg':''}" style="font-size:${amtSize(a.balance,16,11,260)}px">${fmt(a.balance)}</span><span class="as-info">${typeLabel(a.type)}</span></div>${a.deposit==='fixed'&&a.type==='bank'?`<div class="acct-fixed">${a.years||'?'}年 · 存入 ${a.startDate} · 到期 ${a.endDate||'—'}</div>${dueInfo(a)&&dueInfo(a).text?`<div class="acct-fixed" style="margin-top:0;color:${dueInfo(a).level==='over'?'var(--expense)':'var(--warning)'}">${dueInfo(a).text}</div>`:''}`:''}</div>`).join('')}</div>
     <div class="tip">点账户编辑；用 ‹ › 或长按拖动调整顺序</div>
-    <div class="input-row" style="margin-top:12px"><button class="btn-ghost" style="flex:1" onclick="openAcctSum()">${icon('chart',16)}　算总额</button><button class="btn-primary" style="flex:1;margin-top:0" onclick="openTransfer()">${icon('transfer',16,'#fff')}　转账</button></div>
+    <div class="input-row" style="margin-top:12px"><button class="btn-ghost" style="flex:1" onclick="openAcctSum()">${icon('chart',16)}　总额</button><button class="btn-primary" style="flex:1;margin-top:0" onclick="openTransfer()">${icon('transfer',16,'#fff')}　转账</button></div>
   </div>
   <div class="card"><div class="section-title" style="margin:0 0 10px">资产负债概览</div>
     <div class="budget-line"><span>资产占比（含未结清借出/借入）</span><span class="pct">${Math.round((totalAsset+loanOut)/(totalAsset+loanOut+totalDebt+loanIn||1)*100)}%</span></div>
@@ -1043,7 +1049,8 @@ function renderAssets(){
 window._sumSel=[];
 function openAcctSum(){window._sumSel=[];renderAcctSum()}
 function renderAcctSum(){
-  const rows=S.accounts.length?S.accounts.map(a=>`<div class="calc-row" data-id="${a.id}" onclick="toggleAcctSum('${a.id}')"><span class="calc-ck">✓</span><span class="calc-name">${esc(a.name)}</span><span class="calc-bal ${a.balance<0?'neg':''}">${fmt(a.balance)}</span></div>`).join(''):'<div class="empty">暂无账户</div>';
+  const dup=dupAcctNames();
+  const rows=S.accounts.length?S.accounts.map(a=>`<div class="calc-row" data-id="${a.id}" onclick="toggleAcctSum('${a.id}')"><span class="calc-ck">✓</span><span class="calc-name">${acctNameFull(a,dup[a.name]>1)}</span><span class="calc-bal ${a.balance<0?'neg':''}">${fmt(a.balance)}</span></div>`).join(''):'<div class="empty">暂无账户</div>';
   $('sheet').innerHTML=`<div class="sheet-head"><b>计算账户总额</b><span class="icon-btn" onclick="closeSheet()">${icon('x',16)}</span></div><div class="sheet-body">
     <div class="tip" style="margin:0 0 8px">勾选账户，实时计算所选账户的总额</div>
     ${rows}
@@ -1344,13 +1351,14 @@ function acctOf(t){
   return t.account?(S.accounts.find(a=>a.name===t.account)||null):null;
 }
 function acctKey(a){return a.name+'|'+a.type+'|'+(a.deposit||'demand')}
-function acctLabel(a,showType){
+function acctNameFull(a,showType){
   let suf='';
   if(a.type==='bank')suf=a.deposit==='fixed'?'（定期'+esc(a.years)+'年）':'（活期）';
   else if(a.type==='alipay')suf=a.deposit==='fixed'?'（攒着）':'（可用）';
   const tag=showType?'·'+esc(typeLabel(a.type)):'';
-  return esc(a.name)+tag+suf+'（'+fmt(a.balance)+'）';
+  return esc(a.name)+tag+suf;
 }
+function acctLabel(a,showType){return acctNameFull(a,showType)+'（'+fmt(a.balance)+'）'}
 function dupAcctNames(){const c={};S.accounts.forEach(a=>{c[a.name]=(c[a.name]||0)+1});return c}
 function spendableAccounts(){return S.accounts.filter(a=>!isLocked(a))}
 function accountOptions(type,selId){
@@ -1768,6 +1776,7 @@ $('fab').addEventListener('click',()=>openSheet('expense'));
 window._refreshAt=refreshStamp();
 renderAll();
 setTimeout(function(){toast('最近一次刷新 '+window._refreshAt)},300);
+setTimeout(function(){var sp=$('splash');if(sp)sp.classList.add('hide')},1100);
 </script>
 </body>
 </html>
